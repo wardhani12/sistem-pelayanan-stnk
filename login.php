@@ -14,6 +14,15 @@ if (isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'admin') {
     exit;
 }
 
+$redirect = clean_input($_GET['redirect'] ?? $_POST['redirect'] ?? '');
+$targetUrl = ($redirect === 'submission') ? 'index.php?tab=submission' : 'index.php';
+
+// Jika sudah login sebagai masyarakat dan mengakses login
+if (isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'masyarakat') {
+    header("Location: {$targetUrl}");
+    exit;
+}
+
 // Proses Form POST
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? 'login';
@@ -81,20 +90,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['user_name'] = $user['nama'];
                 $_SESSION['user_phone'] = $user['no_hp'];
 
-                header("Location: index.php");
+                header("Location: {$targetUrl}");
                 exit;
             }
 
-            // Fallback: Jika pengguna umum belum membuat password khusus tapi ingin masuk sebagai tamu / masyarakat
-            if ($username !== 'admin') {
-                $_SESSION['user_role'] = 'masyarakat';
-                $_SESSION['user_name'] = $username;
-                $_SESSION['user_phone'] = $username;
-                header("Location: index.php");
-                exit;
-            }
-
-            $error = 'Username/Password yang Anda masukkan salah!';
+            $error = 'Username/Nomor HP atau Password yang Anda masukkan salah!';
         }
     } elseif ($action === 'register') {
         $name = clean_input($_POST['reg_name'] ?? '');
@@ -108,7 +108,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmtCek = $pdo->prepare("SELECT id FROM `users` WHERE no_hp = :phone LIMIT 1");
             $stmtCek->execute(['phone' => $phone]);
             if ($stmtCek->fetch()) {
-                $error = 'Nomor WhatsApp / HP sudah terdaftar. Silakan login langsung!';
+                $error = 'Nomor WhatsApp / HP sudah terdaftar. Silakan langsung masuk di tab Login!';
             } else {
                 $hashedPass = password_hash($password, PASSWORD_BCRYPT);
                 $stmtInsert = $pdo->prepare("INSERT INTO `users` (nama, no_hp, password) VALUES (:nama, :no_hp, :password)");
@@ -117,7 +117,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'no_hp' => $phone,
                     'password' => $hashedPass
                 ]);
-                $success = "Akun atas nama <strong>{$name}</strong> berhasil dibuat! Silakan login menggunakan Nomor HP Anda.";
+                
+                // Langsung login otomatis setelah daftar
+                $_SESSION['user_role'] = 'masyarakat';
+                $_SESSION['user_id'] = $pdo->lastInsertId();
+                $_SESSION['user_name'] = $name;
+                $_SESSION['user_phone'] = $phone;
+
+                header("Location: {$targetUrl}");
+                exit;
             }
         }
     }
@@ -193,6 +201,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <!-- Form Login -->
         <form id="loginForm" method="POST" action="login.php" class="space-y-4">
             <input type="hidden" name="action" value="login">
+            <input type="hidden" name="redirect" value="<?= htmlspecialchars($redirect) ?>">
             <div>
                 <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Username / NIK / No. HP</label>
                 <input type="text" name="login_user" id="login_user" required placeholder="admin atau nomor HP Anda" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-polriBlue">
@@ -214,6 +223,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <!-- Form Register -->
         <form id="registerForm" method="POST" action="login.php" class="space-y-4 hidden">
             <input type="hidden" name="action" value="register">
+            <input type="hidden" name="redirect" value="<?= htmlspecialchars($redirect) ?>">
             <div>
                 <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nama Lengkap</label>
                 <input type="text" name="reg_name" id="reg_name" required placeholder="Nama Sesuai KTP" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-polriBlue">
@@ -261,6 +271,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 tabReg.className = 'flex-1 py-2 text-xs font-bold rounded-lg transition bg-polriGold text-polriBlue-dark shadow-sm';
                 tabLogin.className = 'flex-1 py-2 text-xs font-bold rounded-lg transition text-slate-600 hover:text-slate-900';
             }
+        }
+
+        // Auto switch jika ada parameter tab=register di URL
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('tab') === 'register') {
+            switchAuthTab('register');
         }
     </script>
 </body>

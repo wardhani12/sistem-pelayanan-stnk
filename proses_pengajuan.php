@@ -87,8 +87,18 @@ if ($action === 'reupload') {
 }
 
 // ----------------------------------------------------
-// PENGAJUAN BARU DENGAN UPLOAD DOKUMEN
+// PENGAJUAN BARU DENGAN UPLOAD DOKUMEN (WAJIB LOGIN)
 // ----------------------------------------------------
+if (!isset($_SESSION['user_role'])) {
+    if ($isAjax) {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => false, 'message' => 'Anda harus masuk / login terlebih dahulu untuk mengajukan permohonan surat kehilangan!']);
+        exit;
+    }
+    header("Location: login.php?redirect=submission");
+    exit;
+}
+
 $nama   = clean_input($_POST['sub_name'] ?? '');
 $nik    = clean_input($_POST['sub_nik'] ?? '');
 $phone  = clean_input($_POST['sub_phone'] ?? '');

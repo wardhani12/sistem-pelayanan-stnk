@@ -14,6 +14,24 @@ $initialFeedbacks = $stmtFeedback->fetchAll();
 $isLoggedIn = isset($_SESSION['user_role']);
 $isAdmin    = $isLoggedIn && ($_SESSION['user_role'] === 'admin');
 $userName   = $_SESSION['user_name'] ?? 'Masyarakat / Tamu';
+$userPhone  = $_SESSION['user_phone'] ?? '';
+
+// Cek apakah masyarakat memiliki permohonan yang berstatus "Perlu Perbaikan"
+$userSubmissions = [];
+$perbaikanItem = null;
+if ($isLoggedIn && !$isAdmin) {
+    try {
+        $stmtMy = $pdo->prepare("SELECT * FROM `pengajuan` WHERE no_hp = :p OR nama = :n ORDER BY id DESC");
+        $stmtMy->execute(['p' => $userPhone, 'n' => $userName]);
+        $userSubmissions = $stmtMy->fetchAll();
+        foreach ($userSubmissions as $us) {
+            if ($us['status_verifikasi'] === 'Perlu Perbaikan') {
+                $perbaikanItem = $us;
+                break;
+            }
+        }
+    } catch (Exception $e) {}
+}
 ?>
 <!DOCTYPE html>
 <html lang="id" class="h-full">
@@ -131,6 +149,37 @@ $userName   = $_SESSION['user_name'] ?? 'Masyarakat / Tamu';
     <!-- Main Content Container -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
+        <?php if (!empty($perbaikanItem)): ?>
+        <!-- BANNER PEMBERITAHUAN MASYARAKAT: BERKAS PERLU PERBAIKAN -->
+        <div class="bg-gradient-to-r from-rose-600 via-rose-700 to-red-800 text-white rounded-2xl p-5 sm:p-6 shadow-xl mb-8 border-2 border-rose-400 animate-pulse-once">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center text-2xl flex-shrink-0 shadow-inner">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-300"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="bg-white text-rose-800 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded shadow-sm">Pemberitahuan Satreskrim Polresta Batang</span>
+                            <span class="bg-rose-900/60 text-white text-[10px] font-mono font-bold px-2 py-0.5 rounded border border-rose-400"><?= htmlspecialchars($perbaikanItem['nomor_verifikasi']) ?></span>
+                        </div>
+                        <h3 class="text-base sm:text-lg font-extrabold mt-1">Berkas Permohonan Anda Memerlukan Perbaikan / Unggah Ulang</h3>
+                        <p class="text-xs text-rose-100 mt-1 leading-relaxed">
+                            Catatan Petugas Satreskrim: <strong class="text-white underline"><?= htmlspecialchars($perbaikanItem['catatan_perbaikan'] ?: 'Ada dokumen yang kurang lengkap atau keliru.') ?></strong>
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 flex-shrink-0 w-full md:w-auto">
+                    <button type="button" onclick="openReuploadModalWithCode('<?= htmlspecialchars($perbaikanItem['nomor_verifikasi']) ?>')" class="w-full sm:w-auto bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-5 py-3 rounded-xl text-xs transition shadow-lg flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Unggah Ulang Dokumen Sekarang
+                    </button>
+                    <button type="button" onclick="loadSampleTrack('<?= htmlspecialchars($perbaikanItem['nomor_verifikasi']) ?>')" class="w-full sm:w-auto bg-white/20 hover:bg-white/30 text-white font-semibold px-4 py-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5 border border-white/30">
+                        <i class="fa-solid fa-magnifying-glass"></i> Cek Status
+                    </button>
+                </div>
+            </div>
+        </div>
+        <?php endif; ?>
+
         <!-- ========================================== -->
         <!-- VIEW: PUBLIK (MASYARAKAT)                  -->
         <!-- ========================================== -->
@@ -152,7 +201,7 @@ $userName   = $_SESSION['user_name'] ?? 'Masyarakat / Tamu';
                             Portal resmi pengurusan surat kehilangan Surat Tanda Nomor Kendaraan secara transparan, cepat, dan terintegrasi dengan Polresta Batang.
                         </p>
                         <div class="mt-6 flex flex-wrap gap-3">
-                            <button onclick="switchTab('submission')" class="bg-polriGold hover:bg-polriGold-dark text-polriBlue-dark font-bold px-6 py-2.5 rounded-xl shadow-lg transition flex items-center gap-2">
+                            <button onclick="handleStartSubmission()" class="bg-polriGold hover:bg-polriGold-dark text-polriBlue-dark font-bold px-6 py-2.5 rounded-xl shadow-lg transition flex items-center gap-2">
                                 <i class="fa-solid fa-arrow-right-to-bracket"></i> Buat Pengajuan Baru
                             </button>
                             <a href="https://wa.me/6285784272543" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-5 py-2.5 rounded-xl transition flex items-center gap-2">
@@ -318,15 +367,49 @@ $userName   = $_SESSION['user_name'] ?? 'Masyarakat / Tamu';
             <!-- TAB 3: PENGAJUAN & PELACAKAN                             -->
             <!-- ======================================================== -->
             <section id="tab-submission" class="tab-content hidden space-y-8">
-                <!-- Form Pengajuan -->
+                
+                <?php if (!$isLoggedIn): ?>
+                <!-- GATE AKSES: WAJIB LOGIN TERLEBIH DAHULU -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 sm:p-12 text-center max-w-xl mx-auto space-y-6">
+                    <div class="w-20 h-20 bg-blue-50 text-polriBlue rounded-full flex items-center justify-center mx-auto text-3xl shadow-inner border border-blue-100">
+                        <i class="fa-solid fa-user-lock"></i>
+                    </div>
+                    <div class="space-y-2">
+                        <span class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Autentikasi Diperlukan</span>
+                        <h3 class="text-xl sm:text-2xl font-extrabold text-polriBlue">Silakan Masuk / Daftar Akun Terlebih Dahulu</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
+                            Untuk menjaga keabsahan data pemohon dan memudahkan pemantauan berkas surat kehilangan STNK Anda, masyarakat diwajibkan masuk atau membuat akun terlebih dahulu sebelum mengisi formulir.
+                        </p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+                        <a href="login.php?redirect=submission" class="bg-polriBlue hover:bg-polriBlue-dark text-white font-bold px-6 py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-sm">
+                            <i class="fa-solid fa-right-to-bracket"></i> Masuk Akun Masyarakat
+                        </a>
+                        <a href="login.php?tab=register&redirect=submission" class="bg-polriGold hover:bg-polriGold-dark text-polriBlue-dark font-bold px-6 py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-sm">
+                            <i class="fa-solid fa-user-plus"></i> Daftar Akun Baru
+                        </a>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 text-slate-400 text-xs">
+                        <p><i class="fa-solid fa-shield-halved text-emerald-600 mr-1"></i> Data Anda dijamin kerahasiaannya oleh Satreskrim Polresta Batang</p>
+                    </div>
+                </div>
+
+                <?php else: ?>
+                <!-- Form Pengajuan (Hanya Tampil Jika Sudah Login) -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
-                    <div class="flex items-center gap-3 mb-6">
-                        <div class="bg-polriBlue text-polriGold p-3 rounded-xl">
-                            <i class="fa-solid fa-file-circle-plus text-xl"></i>
+                    <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100 flex-wrap gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="bg-polriBlue text-polriGold p-3 rounded-xl">
+                                <i class="fa-solid fa-file-circle-plus text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold text-polriBlue">Formulir Pendaftaran Permohonan Online</h3>
+                                <p class="text-sm text-slate-500">Lengkapi data permohonan di bawah ini dengan benar untuk diproses oleh petugas Satreskrim Polresta Batang.</p>
+                            </div>
                         </div>
-                        <div>
-                            <h3 class="text-xl font-bold text-polriBlue">Formulir Pendaftaran Permohonan Online</h3>
-                            <p class="text-sm text-slate-500">Lengkapi data permohonan di bawah ini dengan benar untuk diproses oleh petugas Satreskrim Polresta Batang.</p>
+                        <div class="bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-xl text-xs text-polriBlue flex items-center gap-1.5 font-semibold">
+                            <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                            <span>Pemohon Terdaftar: <strong><?= htmlspecialchars($userName) ?></strong></span>
                         </div>
                     </div>
 
@@ -334,7 +417,7 @@ $userName   = $_SESSION['user_name'] ?? 'Masyarakat / Tamu';
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
                                 <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Nama Lengkap Sesuai KTP <span class="text-red-500">*</span></label>
-                                <input type="text" id="sub_name" name="sub_name" required placeholder="Contoh: Budi Santoso" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-polriBlue">
+                                <input type="text" id="sub_name" name="sub_name" required value="<?= htmlspecialchars($userName) ?>" placeholder="Contoh: Budi Santoso" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-polriBlue font-medium">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Nomor Induk Kependudukan (NIK) <span class="text-red-500">*</span></label>
@@ -342,11 +425,11 @@ $userName   = $_SESSION['user_name'] ?? 'Masyarakat / Tamu';
                             </div>
                             <div>
                                 <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Nomor WhatsApp Aktif <span class="text-red-500">*</span></label>
-                                <input type="tel" id="sub_phone" name="sub_phone" required placeholder="0812xxxxxxxx" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-polriBlue">
+                                <input type="tel" id="sub_phone" name="sub_phone" required value="<?= htmlspecialchars($userPhone) ?>" placeholder="0812xxxxxxxx" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-polriBlue font-medium">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Nomor Polisi Kendaraan <span class="text-red-500">*</span></label>
-                                <input type="text" id="sub_nopol" name="sub_nopol" required placeholder="G 1234 ABC" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm uppercase focus:outline-none focus:border-polriBlue font-mono">
+                                <input type="text" id="sub_nopol" name="sub_nopol" required placeholder="G 1234 ABC" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm uppercase focus:outline-none focus:border-polriBlue font-mono font-bold">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Merek & Jenis Kendaraan <span class="text-red-500">*</span></label>
@@ -412,6 +495,7 @@ $userName   = $_SESSION['user_name'] ?? 'Masyarakat / Tamu';
                         </div>
                     </form>
                 </div>
+                <?php endif; ?>
 
                 <!-- Lacak Status -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
@@ -424,6 +508,25 @@ $userName   = $_SESSION['user_name'] ?? 'Masyarakat / Tamu';
                             <p class="text-sm text-slate-500">Masukkan Nomor Verifikasi resmi untuk memantau perkembangan verifikasi berkas Anda</p>
                         </div>
                     </div>
+
+                    <?php if ($isLoggedIn && !empty($userSubmissions)): ?>
+                    <!-- Shortcut Berkas Terdaftar Milik Pengguna -->
+                    <div class="mb-5 bg-blue-50/70 border border-blue-200 p-4 rounded-xl space-y-2">
+                        <span class="text-xs font-bold text-polriBlue block flex items-center gap-1.5">
+                            <i class="fa-solid fa-folder-open text-polriGold"></i> Berkas Permohonan Terdaftar Anda (Klik untuk Melacak):
+                        </span>
+                        <div class="flex flex-wrap gap-2">
+                            <?php foreach ($userSubmissions as $us): ?>
+                                <button type="button" onclick="loadSampleTrack('<?= htmlspecialchars($us['nomor_verifikasi']) ?>')" class="bg-white hover:bg-slate-100 text-slate-800 font-mono font-bold px-3 py-1.5 rounded-lg border border-slate-300 transition text-xs flex items-center gap-1.5 shadow-sm">
+                                    <i class="fa-solid fa-ticket text-polriBlue"></i> <?= htmlspecialchars($us['nomor_verifikasi']) ?> (<?= htmlspecialchars($us['nopol']) ?>)
+                                    <span class="text-[10px] ml-1 px-1.5 py-0.5 rounded font-sans font-semibold <?= $us['status_verifikasi'] === 'Perlu Perbaikan' ? 'bg-rose-500 text-white' : ($us['status_verifikasi'] === 'Diverifikasi/Selesai' ? 'bg-emerald-600 text-white' : 'bg-amber-400 text-slate-900') ?>">
+                                        <?= htmlspecialchars($us['status_verifikasi']) ?>
+                                    </span>
+                                </button>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                    <?php endif; ?>
 
                     <div class="flex flex-col sm:flex-row gap-3 max-w-xl mb-6">
                         <input type="text" id="trackInput" placeholder="Masukkan Nomor Verifikasi (Contoh: STNK-2026-001)" class="flex-grow bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm uppercase focus:outline-none focus:border-polriBlue font-mono">
@@ -1142,10 +1245,24 @@ $userName   = $_SESSION['user_name'] ?? 'Masyarakat / Tamu';
         // Reupload Modal Handlers
         function openReuploadModal() {
             const code = window.currentTrackCode || document.getElementById('res-code').innerText;
+            openReuploadModalWithCode(code);
+        }
+
+        function openReuploadModalWithCode(code) {
+            window.currentTrackCode = code;
             document.getElementById('reupload_code').value = code;
             document.getElementById('reupload_code_badge').innerText = code;
             document.getElementById('reuploadForm').reset();
             document.getElementById('reuploadModal').classList.remove('hidden');
+        }
+
+        function handleStartSubmission() {
+            <?php if (!$isLoggedIn): ?>
+                window.location.href = 'login.php?redirect=submission';
+            <?php else: ?>
+                switchTab('submission');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            <?php endif; ?>
         }
 
         function closeReuploadModal() {
@@ -1173,7 +1290,10 @@ $userName   = $_SESSION['user_name'] ?? 'Masyarakat / Tamu';
                 if (res.success) {
                     closeReuploadModal();
                     showModal('Berhasil Diunggah!', res.message);
-                    trackStatusByCode(document.getElementById('reupload_code').value);
+                    const uploadedCode = document.getElementById('reupload_code').value;
+                    setTimeout(() => {
+                        window.location.href = 'index.php?tab=submission&code=' + encodeURIComponent(uploadedCode);
+                    }, 1200);
                 } else {
                     showModal('Gagal Mengunggah', res.message, false);
                 }
@@ -1184,6 +1304,21 @@ $userName   = $_SESSION['user_name'] ?? 'Masyarakat / Tamu';
                 showModal('Kesalahan', 'Gagal mengunggah dokumen perbaikan. Periksa file dan koneksi server.', false);
             });
         }
+
+        // Listener URL Parameter saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', function() {
+            const params = new URLSearchParams(window.location.search);
+            const targetTab = params.get('tab');
+            const targetCode = params.get('code') || params.get('lacak');
+
+            if (targetTab) {
+                switchTab(targetTab);
+            }
+            if (targetCode) {
+                if (!targetTab) switchTab('submission');
+                loadSampleTrack(targetCode);
+            }
+        });
 
         function escapeHtml(text) {
             const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };

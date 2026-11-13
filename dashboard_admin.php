@@ -519,9 +519,12 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
                 </div>
 
                 <!-- Footer Modal (Tombol Bawah Selalu Terlihat) -->
-                <div class="flex gap-2 p-4 sm:p-5 pt-3 border-t border-slate-200 bg-slate-50 flex-shrink-0">
+                <div class="flex flex-wrap gap-2 p-4 sm:p-5 pt-3 border-t border-slate-200 bg-slate-50 flex-shrink-0">
                     <button type="button" onclick="closeStatusModal()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-2.5 rounded-xl text-xs transition">
                         Batal
+                    </button>
+                    <button type="button" onclick="sendWaNotification()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow" title="Kirim Pesan WhatsApp Langsung ke Pemohon">
+                        <i class="fa-brands fa-whatsapp text-sm"></i> Kirim WA Pemohon
                     </button>
                     <button type="submit" class="flex-1 bg-polriBlue hover:bg-polriBlue-dark text-white font-bold py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1 shadow">
                         <i class="fa-solid fa-floppy-disk"></i> Simpan Status
@@ -616,6 +619,7 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
     <script>
         // Buka Modal Status & Jadwal
         function openStatusModal(row) {
+            window.currentStatusRow = row;
             document.getElementById('modal_status_id').value = row.id;
             document.getElementById('modal_status_code').innerText = `${row.nomor_verifikasi} - ${row.nama}`;
             document.getElementById('modal_status_info').innerText = `${row.nopol} | ${row.merek} (${row.polsek_pengantar})`;
@@ -657,6 +661,25 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
 
         function closeStatusModal() {
             document.getElementById('statusModal').classList.add('hidden');
+        }
+
+        // Kirim Notifikasi WhatsApp Langsung ke Pemohon
+        function sendWaNotification() {
+            if (!window.currentStatusRow) return;
+            const row = window.currentStatusRow;
+            const status = document.getElementById('modal_status_val').value;
+            const catatan = document.getElementById('modal_catatan_val').value.trim();
+            const jadwal = document.getElementById('modal_jadwal_val').value.trim();
+            const waNumber = String(row.no_hp).replace(/^0/, '62').replace(/[^0-9]/g, '');
+
+            let text = `Halo ${row.nama}, kami dari Satreskrim Polresta Batang menginformasikan berkas permohonan surat kehilangan STNK Anda (No. Verifikasi: ${row.nomor_verifikasi}). Status saat ini: ${status}.`;
+            if (status === 'Perlu Perbaikan') {
+                text += `\n\nCatatan Perbaikan Dokumen:\n"${catatan || 'Ada dokumen yang keliru atau kurang lengkap.'}"\n\nSilakan buka portal pelayanan kami di https://sipelitareksrimpolestabatang.com untuk login dan mengunggah ulang dokumen yang diminta. Terima kasih.`;
+            } else if (status === 'Diverifikasi/Selesai') {
+                text += `\n\nJadwal Pengambilan Surat:\n${jadwal}\nNomor Tiket: ${row.nomor_tiket || 'TKT-BATANG-' + row.id}\n\nSilakan datang ke Satreskrim Polresta Batang sesuai jadwal dengan membawa berkas fisik asli.`;
+            }
+
+            window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`, '_blank');
         }
 
         // Tampilkan input spesifik sesuai status
