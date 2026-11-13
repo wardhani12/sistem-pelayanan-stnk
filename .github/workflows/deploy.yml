@@ -12,19 +12,18 @@ jobs:
     - name: Checkout Repository
       uses: actions/checkout@v4
 
-    - name: Sync Files via FTPS / FTP
+    - name: Sync Files via SFTP
       uses: SamKirkland/FTP-Deploy-Action@v4.3.4
       with:
         server: ${{ secrets.FTP_SERVER }}
         username: ${{ secrets.FTP_USERNAME }}
         password: ${{ secrets.FTP_PASSWORD }}
+        protocol: sftp
+        port: 22
         server-dir: public_html/
-        protocol: ftps
-        security-options: '{"rejectUnauthorized": false}'
         exclude: |
           **/.git*
           **/.git*/**
           **/database.sql
           **/tests/**
-          test.com
           config.local.php
