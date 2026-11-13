@@ -1,4 +1,4 @@
-name: Deploy to cPanel
+name: Deploy to cPanel via SCP
 
 on:
   push:
@@ -12,16 +12,12 @@ jobs:
     - name: Checkout Repository
       uses: actions/checkout@v4
 
-    - name: Sync Files via FTP
-      uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+    - name: Copy files via SCP
+      uses: appleboy/scp-action@v0.1.7
       with:
-        server: ${{ secrets.FTP_SERVER }}
+        host: ${{ secrets.FTP_SERVER }}
         username: ${{ secrets.FTP_USERNAME }}
         password: ${{ secrets.FTP_PASSWORD }}
-        server-dir: public_html/
-        exclude: |
-          **/.git*
-          **/.git*/**
-          **/database.sql
-          **/tests/**
-          config.local.php
+        port: 22
+        source: "./*"
+        target: "public_html"
