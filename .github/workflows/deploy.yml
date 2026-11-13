@@ -1,4 +1,4 @@
-name: Deploy to cPanel via SCP
+name: Deploy to cPanel
 
 on:
   push:
@@ -12,12 +12,14 @@ jobs:
     - name: Checkout Repository
       uses: actions/checkout@v4
 
-    - name: Copy files via SCP
-      uses: appleboy/scp-action@v0.1.7
+    - name: Set up Python
+      uses: actions/setup-python@v5
       with:
-        host: ${{ secrets.FTP_SERVER }}
-        username: ${{ secrets.FTP_USERNAME }}
-        password: ${{ secrets.FTP_PASSWORD }}
-        port: 22
-        source: "./*"
-        target: "public_html"
+        python-version: '3.11'
+
+    - name: Run Auto-Deploy Script
+      env:
+        FTP_SERVER: ${{ secrets.FTP_SERVER }}
+        FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+        FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      run: python .github/deploy.py
