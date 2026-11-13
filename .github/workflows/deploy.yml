@@ -1,4 +1,4 @@
-name: Deploy via FTP
+name: Deploy to cPanel
 
 on:
   push:
@@ -6,23 +6,25 @@ on:
 
 jobs:
   web-deploy:
-    name: Deploy Website
+    name: Deploy Website to cPanel
     runs-on: ubuntu-latest
     steps:
-    - name: Get Latest Code
+    - name: Checkout Repository
       uses: actions/checkout@v4
 
-    - name: Sync Files via FTP
+    - name: Sync Files via FTPS / FTP
       uses: SamKirkland/FTP-Deploy-Action@v4.3.4
       with:
         server: ${{ secrets.FTP_SERVER }}
         username: ${{ secrets.FTP_USERNAME }}
         password: ${{ secrets.FTP_PASSWORD }}
         server-dir: public_html/
+        protocol: ftps
+        security-options: '{"rejectUnauthorized": false}'
         exclude: |
           **/.git*
           **/.git*/**
           **/database.sql
           **/tests/**
-          uploads/berkas/**
-          .env
+          test.com
+          config.local.php
