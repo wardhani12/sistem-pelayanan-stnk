@@ -1,0 +1,15 @@
+# Git Ignore untuk Sistem Pelayanan STNK Polresta Batang
+
+# File unggahan masyarakat (jangan ditimpa saat deploy)
+uploads/berkas/*
+!uploads/berkas/.gitkeep
+
+# File sementara & sesi
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+
+# Konfigurasi lokal khusus (jika dipisah)
+config.local.php
+

@@ -1,0 +1,1195 @@
+<?php
+/**
+ * Halaman Utama Portal Layanan Masyarakat
+ * Sistem Pelayanan Surat Kehilangan STNK - Satreskrim Polresta Batang
+ * Full-Stack PHP Native & MySQL
+ */
+require_once __DIR__ . '/koneksi.php';
+
+// Ambil data ulasan awal dari database
+$stmtFeedback = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 6");
+$initialFeedbacks = $stmtFeedback->fetchAll();
+
+// Cek status sesi pengguna
+$isLoggedIn = isset($_SESSION['user_role']);
+$isAdmin    = $isLoggedIn && ($_SESSION['user_role'] === 'admin');
+$userName   = $_SESSION['user_name'] ?? 'Masyarakat / Tamu';
+?>
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pelayanan Surat Kehilangan STNK - Satreskrim Polresta Batang</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        polriBlue: {
+                            DEFAULT: '#002855',
+                            dark: '#001A33',
+                            light: '#1D4ED8'
+                        },
+                        polriGold: {
+                            DEFAULT: '#D4AF37',
+                            light: '#F3E5AB',
+                            dark: '#AA8C2C'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Font Inter & FontAwesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/jpeg" href="assets/img/logo.png">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-full flex flex-col antialiased">
+
+    <!-- Top Mode & User Info Bar -->
+    <div class="bg-slate-900 text-white px-4 py-2 text-xs flex flex-wrap justify-between items-center border-b border-slate-800">
+        <div class="flex items-center space-x-2">
+            <span class="bg-polriGold text-polriBlue-dark font-bold px-2 py-0.5 rounded text-[10px] uppercase">Portal Resmi</span>
+            <span class="text-slate-300">Halo, <strong><?= htmlspecialchars($userName) ?></strong></span>
+        </div>
+        <div class="flex items-center space-x-3 mt-1 sm:mt-0">
+            <?php if ($isAdmin): ?>
+                <a href="dashboard_admin.php" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-2.5 py-1 rounded text-xs transition flex items-center gap-1 shadow">
+                    <i class="fa-solid fa-gauge-high"></i> Dashboard Admin Satreskrim
+                </a>
+                <a href="logout.php" class="bg-red-600/80 hover:bg-red-700 text-white px-2.5 py-1 rounded-md font-semibold text-xs transition flex items-center gap-1">
+                    <i class="fa-solid fa-power-off"></i> Keluar
+                </a>
+            <?php elseif ($isLoggedIn): ?>
+                <span class="bg-blue-600 text-white font-bold px-2 py-0.5 rounded text-[10px] uppercase">Mode: Masyarakat</span>
+                <a href="logout.php" class="bg-red-600/80 hover:bg-red-700 text-white px-2.5 py-1 rounded-md font-semibold text-xs transition flex items-center gap-1">
+                    <i class="fa-solid fa-power-off"></i> Keluar
+                </a>
+            <?php else: ?>
+                <a href="login.php" class="bg-polriGold hover:bg-polriGold-dark text-polriBlue-dark px-3 py-1 rounded-md font-bold text-xs transition flex items-center gap-1 shadow-sm">
+                    <i class="fa-solid fa-right-to-bracket"></i> Login Petugas / Warga
+                </a>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <!-- Header / Navbar Institusi -->
+    <header class="bg-polriBlue-dark text-white shadow-md border-b-4 border-polriGold sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <div class="bg-white/10 p-1.5 rounded-xl border border-polriGold/40 shadow-sm flex items-center justify-center">
+                    <img src="assets/img/logo.png" alt="Logo Polda Jateng Polresta Batang" class="h-12 w-auto object-contain">
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-wide uppercase text-polriGold-light">Satreskrim Polresta Batang</h1>
+                    <p class="text-xs text-slate-300">Sistem Informasi Pelayanan & Penerbitan Surat Kehilangan STNK</p>
+                </div>
+            </div>
+            <div class="hidden lg:flex items-center space-x-3 text-xs">
+                <div class="bg-blue-900/60 border border-polriGold/40 px-3 py-2 rounded-lg text-polriGold-light flex items-center gap-2">
+                    <i class="fa-solid fa-location-dot text-polriGold"></i>
+                    <span>Jl. Gajah Mada No.200, Batang</span>
+                </div>
+                <a href="https://wa.me/6285784272543" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg font-semibold flex items-center gap-2 transition shadow-sm">
+                    <i class="fa-brands fa-whatsapp text-sm"></i> Hotline: 085784272543
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs (Public Mode) -->
+    <nav id="public-nav" class="bg-polriBlue text-white shadow sticky top-20 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 sm:space-x-3 overflow-x-auto py-2">
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="tab-btn px-3.5 py-2 rounded-lg font-medium text-xs sm:text-sm flex items-center gap-2 bg-polriGold text-polriBlue-dark transition whitespace-nowrap">
+                <i class="fa-solid fa-chart-pie"></i> Beranda & Prosedur
+            </button>
+            <button onclick="switchTab('requirements')" id="nav-requirements" class="tab-btn px-3.5 py-2 rounded-lg font-medium text-xs sm:text-sm flex items-center gap-2 hover:bg-blue-900/60 text-slate-200 transition whitespace-nowrap">
+                <i class="fa-solid fa-file-shield"></i> Persyaratan Dokumen
+            </button>
+            <button onclick="switchTab('submission')" id="nav-submission" class="tab-btn px-3.5 py-2 rounded-lg font-medium text-xs sm:text-sm flex items-center gap-2 hover:bg-blue-900/60 text-slate-200 transition whitespace-nowrap">
+                <i class="fa-solid fa-file-circle-plus"></i> Pengajuan & Pelacakan
+            </button>
+            <button onclick="switchTab('schedule')" id="nav-schedule" class="tab-btn px-3.5 py-2 rounded-lg font-medium text-xs sm:text-sm flex items-center gap-2 hover:bg-blue-900/60 text-slate-200 transition whitespace-nowrap">
+                <i class="fa-solid fa-calendar-check"></i> Jadwal & Tiket Pengambilan
+            </button>
+            <button onclick="switchTab('feedback')" id="nav-feedback" class="tab-btn px-3.5 py-2 rounded-lg font-medium text-xs sm:text-sm flex items-center gap-2 hover:bg-blue-900/60 text-slate-200 transition whitespace-nowrap">
+                <i class="fa-solid fa-star-half-stroke"></i> Survei Kepuasan (IKM)
+            </button>
+            <button onclick="switchTab('qrcode')" id="nav-qrcode" class="tab-btn px-3.5 py-2 rounded-lg font-medium text-xs sm:text-sm flex items-center gap-2 hover:bg-blue-900/60 text-slate-200 transition whitespace-nowrap">
+                <i class="fa-solid fa-qrcode"></i> Akses Mobile
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- ========================================== -->
+        <!-- VIEW: PUBLIK (MASYARAKAT)                  -->
+        <!-- ========================================== -->
+        <div id="view-public" class="space-y-8">
+
+            <!-- ======================================================== -->
+            <!-- TAB 1: DASHBOARD & ALUR (A)                              -->
+            <!-- ======================================================== -->
+            <section id="tab-dashboard" class="tab-content space-y-8">
+                <!-- Hero Banner -->
+                <div class="bg-gradient-to-r from-polriBlue via-blue-900 to-polriBlue-dark rounded-2xl p-6 sm:p-10 text-white shadow-xl relative overflow-hidden border border-polriGold/30">
+                    <div class="absolute right-0 bottom-0 opacity-10 transform translate-x-8 translate-y-8">
+                        <i class="fa-solid fa-shield-halved text-9xl text-polriGold"></i>
+                    </div>
+                    <div class="max-w-2xl relative z-10">
+                        <span class="bg-polriGold/20 text-polriGold border border-polriGold/40 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">Polres Batang Presisi</span>
+                        <h2 class="text-2xl sm:text-4xl font-extrabold mt-3 text-white">Pelayanan Surat Kehilangan STNK Satreskrim</h2>
+                        <p class="text-slate-300 mt-2 text-sm sm:text-base leading-relaxed">
+                            Portal resmi pengurusan surat kehilangan Surat Tanda Nomor Kendaraan secara transparan, cepat, dan terintegrasi dengan Polresta Batang.
+                        </p>
+                        <div class="mt-6 flex flex-wrap gap-3">
+                            <button onclick="switchTab('submission')" class="bg-polriGold hover:bg-polriGold-dark text-polriBlue-dark font-bold px-6 py-2.5 rounded-xl shadow-lg transition flex items-center gap-2">
+                                <i class="fa-solid fa-arrow-right-to-bracket"></i> Buat Pengajuan Baru
+                            </button>
+                            <a href="https://wa.me/6285784272543" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-5 py-2.5 rounded-xl transition flex items-center gap-2">
+                                <i class="fa-brands fa-whatsapp"></i> Hubungi Admin (085784272543)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Info Kontak & Alamat Resmi -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex items-start space-x-4">
+                        <div class="bg-blue-50 text-polriBlue p-3.5 rounded-xl text-xl"><i class="fa-solid fa-location-dot"></i></div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-sm">Alamat Kantor Satreskrim</h4>
+                            <p class="text-xs text-slate-600 mt-1 leading-relaxed">Jl. Gajah Mada No.200, Dracik Barat, Proyonanggan Sel., Kec. Batang, Kabupaten Batang, Jawa Tengah 51211</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex items-start space-x-4">
+                        <div class="bg-emerald-50 text-emerald-600 p-3.5 rounded-xl text-xl"><i class="fa-brands fa-whatsapp"></i></div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-sm">Layanan Bantuan & Konfirmasi WA</h4>
+                            <p class="text-xs text-slate-600 mt-1 leading-relaxed">Nomor Resmi Admin: <strong class="text-slate-800 font-mono">085784272543</strong> (Jam kerja Senin - Jumat 08.00 - 15.00 WIB)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BAGIAN A: ALUR PEMBUATAN -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="bg-polriBlue text-polriGold p-3 rounded-xl">
+                            <i class="fa-solid fa-route text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-polriBlue">Alur & Prosedur Pelayanan Penerbitan Surat Kehilangan</h3>
+                            <p class="text-sm text-slate-500">Standar Operasional Prosedur (SOP) Pelayanan Publik Satreskrim Polresta Batang</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 relative">
+                            <div class="absolute -top-3 left-5 bg-polriBlue text-polriGold w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs shadow">01</div>
+                            <div class="text-polriBlue mb-3 mt-1"><i class="fa-solid fa-file-lines text-2xl"></i></div>
+                            <h4 class="font-bold text-slate-800 text-sm mb-1">Pengantar Awal</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">Mendapat surat kehilangan dari Polsek/Polres setempat & siaran radio.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 relative">
+                            <div class="absolute -top-3 left-5 bg-polriBlue text-polriGold w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs shadow">02</div>
+                            <div class="text-polriBlue mb-3 mt-1"><i class="fa-solid fa-cloud-arrow-up text-2xl"></i></div>
+                            <h4 class="font-bold text-slate-800 text-sm mb-1">Pendaftaran Web</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">Mengisi formulir dan mendaftarkan data kehilangan secara online.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 relative">
+                            <div class="absolute -top-3 left-5 bg-polriBlue text-polriGold w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs shadow">03</div>
+                            <div class="text-polriBlue mb-3 mt-1"><i class="fa-solid fa-user-check text-2xl"></i></div>
+                            <h4 class="font-bold text-slate-800 text-sm mb-1">Verifikasi Admin</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">Admin memeriksa berkas. Pantau status real-time dengan nomor verifikasi.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 relative">
+                            <div class="absolute -top-3 left-5 bg-polriBlue text-polriGold w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs shadow">04</div>
+                            <div class="text-polriBlue mb-3 mt-1"><i class="fa-solid fa-calendar-check text-2xl"></i></div>
+                            <h4 class="font-bold text-slate-800 text-sm mb-1">Jadwal & Tiket</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">Admin mengatur jadwal & tiket QR Code pengambilan surat jika diverifikasi.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 relative">
+                            <div class="absolute -top-3 left-5 bg-polriBlue text-polriGold w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs shadow">05</div>
+                            <div class="text-polriBlue mb-3 mt-1"><i class="fa-solid fa-handshake text-2xl"></i></div>
+                            <h4 class="font-bold text-slate-800 text-sm mb-1">Pengambilan & IKM</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">Ambil surat di Satreskrim Polresta Batang lalu berikan penilaian pelayanan.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ======================================================== -->
+            <!-- TAB 2: DOKUMEN PELENGKAP                                 -->
+            <!-- ======================================================== -->
+            <section id="tab-requirements" class="tab-content hidden space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="bg-polriBlue text-polriGold p-3 rounded-xl">
+                            <i class="fa-solid fa-file-shield text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-polriBlue">Persyaratan Dokumen Permohonan Surat Kehilangan STNK</h3>
+                            <p class="text-sm text-slate-500">Pastikan 4 persyaratan utama berikut telah Anda siapkan sebelum datang ke Satreskrim:</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 flex items-start space-x-4">
+                            <div class="bg-blue-100 text-polriBlue p-3 rounded-lg text-lg font-bold">1</div>
+                            <div class="flex-grow">
+                                <h4 class="font-bold text-slate-800 text-base">Surat Kehilangan dari Polsek / Polres Setempat</h4>
+                                <p class="text-xs text-slate-600 mt-1">Surat keterangan laporan awal kehilangan yang diterbitkan oleh kepolisian sektor (Polsek) wilayah kejadian atau polres terdekat.</p>
+                                <div class="mt-3">
+                                    <label class="inline-flex items-center text-xs font-semibold text-polriBlue cursor-pointer">
+                                        <input type="checkbox" class="w-4 h-4 rounded text-polriBlue focus:ring-polriBlue mr-2 req-check" data-item="1"> Checklist Dokumen Ini
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 flex items-start space-x-4">
+                            <div class="bg-blue-100 text-polriBlue p-3 rounded-lg text-lg font-bold">2</div>
+                            <div class="flex-grow">
+                                <h4 class="font-bold text-slate-800 text-base">Membawa Surat Kehilangan dari Radio</h4>
+                                <p class="text-xs text-slate-600 mt-1">Bukti siaran pengumuman kehilangan barang/STNK yang disiarkan melalui radio lokal resmi yang bermitra dengan kepolisian.</p>
+                                <div class="mt-3">
+                                    <label class="inline-flex items-center text-xs font-semibold text-polriBlue cursor-pointer">
+                                        <input type="checkbox" class="w-4 h-4 rounded text-polriBlue focus:ring-polriBlue mr-2 req-check" data-item="2"> Checklist Dokumen Ini
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 flex items-start space-x-4">
+                            <div class="bg-blue-100 text-polriBlue p-3 rounded-lg text-lg font-bold">3</div>
+                            <div class="flex-grow">
+                                <h4 class="font-bold text-slate-800 text-base">Fotocopy BPKB (Buku Pemilik Kendaraan Bermotor)</h4>
+                                <p class="text-xs text-slate-600 mt-1">Fotocopy lembar identitas pemilik dan halaman nomor registrasi BPKB kendaraan bersangkutan.</p>
+                                <div class="mt-3">
+                                    <label class="inline-flex items-center text-xs font-semibold text-polriBlue cursor-pointer">
+                                        <input type="checkbox" class="w-4 h-4 rounded text-polriBlue focus:ring-polriBlue mr-2 req-check" data-item="3"> Checklist Dokumen Ini
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 flex items-start space-x-4">
+                            <div class="bg-blue-100 text-polriBlue p-3 rounded-lg text-lg font-bold">4</div>
+                            <div class="flex-grow">
+                                <h4 class="font-bold text-slate-800 text-base">Fotocopy KTP (Kartu Tanda Penduduk)</h4>
+                                <p class="text-xs text-slate-600 mt-1">Fotocopy KTP pemohon yang sah dan sesuai dengan nama yang tertera pada dokumen kendaraan.</p>
+                                <div class="mt-3">
+                                    <label class="inline-flex items-center text-xs font-semibold text-polriBlue cursor-pointer">
+                                        <input type="checkbox" class="w-4 h-4 rounded text-polriBlue focus:ring-polriBlue mr-2 req-check" data-item="4"> Checklist Dokumen Ini
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar Checklist -->
+                    <div class="mt-8 bg-blue-50 border border-blue-200 rounded-xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div>
+                            <h4 class="font-bold text-polriBlue text-sm">Status Kelengkapan Dokumen Anda</h4>
+                            <p class="text-xs text-slate-600 mt-0.5" id="checklist-status-text">0 dari 4 dokumen telah dilengkapi.</p>
+                        </div>
+                        <div class="w-full sm:w-64">
+                            <div class="w-full bg-slate-200 rounded-full h-3">
+                                <div id="checklist-progress" class="bg-polriGold h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <button onclick="switchTab('submission')" class="bg-polriBlue hover:bg-polriBlue-dark text-white font-semibold px-5 py-2 rounded-lg text-sm shadow transition whitespace-nowrap">
+                            Lanjut Pengajuan <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ======================================================== -->
+            <!-- TAB 3: PENGAJUAN & PELACAKAN                             -->
+            <!-- ======================================================== -->
+            <section id="tab-submission" class="tab-content hidden space-y-8">
+                <!-- Form Pengajuan -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="bg-polriBlue text-polriGold p-3 rounded-xl">
+                            <i class="fa-solid fa-file-circle-plus text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-polriBlue">Formulir Pendaftaran Permohonan Online</h3>
+                            <p class="text-sm text-slate-500">Lengkapi data permohonan di bawah ini dengan benar untuk diproses oleh petugas Satreskrim Polresta Batang.</p>
+                        </div>
+                    </div>
+
+                    <form id="submissionForm" onsubmit="handleSubmission(event)" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Nama Lengkap Sesuai KTP <span class="text-red-500">*</span></label>
+                                <input type="text" id="sub_name" name="sub_name" required placeholder="Contoh: Budi Santoso" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-polriBlue">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Nomor Induk Kependudukan (NIK) <span class="text-red-500">*</span></label>
+                                <input type="text" id="sub_nik" name="sub_nik" required placeholder="3325xxxxxxxxxxxx" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-polriBlue">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Nomor WhatsApp Aktif <span class="text-red-500">*</span></label>
+                                <input type="tel" id="sub_phone" name="sub_phone" required placeholder="0812xxxxxxxx" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-polriBlue">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Nomor Polisi Kendaraan <span class="text-red-500">*</span></label>
+                                <input type="text" id="sub_nopol" name="sub_nopol" required placeholder="G 1234 ABC" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm uppercase focus:outline-none focus:border-polriBlue font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Merek & Jenis Kendaraan <span class="text-red-500">*</span></label>
+                                <input type="text" id="sub_brand" name="sub_brand" required placeholder="Contoh: Honda Beat Hitam 2022" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-polriBlue">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Polsek Tempat Laporan Awal <span class="text-red-500">*</span></label>
+                                <select id="sub_polsek" name="sub_polsek" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-polriBlue">
+                                    <option value="Polsek Batang Kota">Polsek Batang Kota</option>
+                                    <option value="Polsek Kandeman">Polsek Kandeman</option>
+                                    <option value="Polsek Subah">Polsek Subah</option>
+                                    <option value="Polsek Gringsing">Polsek Gringsing</option>
+                                    <option value="Polsek Tulis">Polsek Tulis</option>
+                                    <option value="Polsek Limpung">Polsek Limpung</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Bagian Upload 4 Dokumen Pelengkap -->
+                        <div class="pt-4 border-t border-slate-200 space-y-4">
+                            <div>
+                                <h4 class="text-sm font-bold text-polriBlue flex items-center gap-2">
+                                    <i class="fa-solid fa-cloud-arrow-up text-polriGold"></i> Unggah Dokumen Pelengkap (Opsional / Disarankan)
+                                </h4>
+                                <p class="text-xs text-slate-500 mt-0.5">Format file yang didukung: JPG, PNG, atau PDF (Ukuran maksimal 3MB per file).</p>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">
+                                        1. Surat Kehilangan Polsek/Polres
+                                    </label>
+                                    <input type="file" name="file_polsek" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-polriBlue file:text-white hover:file:bg-polriBlue-dark cursor-pointer">
+                                </div>
+
+                                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">
+                                        2. Bukti Siaran Kehilangan Radio
+                                    </label>
+                                    <input type="file" name="file_radio" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-polriBlue file:text-white hover:file:bg-polriBlue-dark cursor-pointer">
+                                </div>
+
+                                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">
+                                        3. Fotocopy BPKB Kendaraan
+                                    </label>
+                                    <input type="file" name="file_bpkb" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-polriBlue file:text-white hover:file:bg-polriBlue-dark cursor-pointer">
+                                </div>
+
+                                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">
+                                        4. Fotocopy KTP Pemohon Sah
+                                    </label>
+                                    <input type="file" name="file_ktp" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-polriBlue file:text-white hover:file:bg-polriBlue-dark cursor-pointer">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end pt-4">
+                            <button type="submit" id="btnSubmitPengajuan" class="bg-polriBlue hover:bg-polriBlue-dark text-white font-bold px-8 py-3 rounded-xl shadow-lg transition flex items-center gap-2">
+                                <i class="fa-solid fa-paper-plane"></i> <span>Kirim Pengajuan Berkas</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Lacak Status -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="bg-polriBlue text-polriGold p-3 rounded-xl">
+                            <i class="fa-solid fa-barcode text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-polriBlue">Pelacakan Status Berkas Permohonan</h3>
+                            <p class="text-sm text-slate-500">Masukkan Nomor Verifikasi resmi untuk memantau perkembangan verifikasi berkas Anda</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3 max-w-xl mb-6">
+                        <input type="text" id="trackInput" placeholder="Masukkan Nomor Verifikasi (Contoh: STNK-2026-001)" class="flex-grow bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm uppercase focus:outline-none focus:border-polriBlue font-mono">
+                        <button onclick="trackStatus()" class="bg-polriBlue hover:bg-polriBlue-dark text-white font-bold px-6 py-3 rounded-xl shadow transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-magnifying-glass"></i> Lacak Status
+                        </button>
+                    </div>
+
+                    <div class="mb-6 bg-slate-50 border border-slate-200 p-4 rounded-xl flex items-start gap-3">
+                        <div class="text-polriBlue text-base mt-0.5"><i class="fa-solid fa-circle-info"></i></div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Nomor Verifikasi diterbitkan secara otomatis saat Anda selesai mengirimkan formulir permohonan (format: <strong class="font-mono text-polriBlue">STNK-2026-XXX</strong>). Simpan nomor tersebut untuk melacak dan mengambil surat di kantor Satreskrim Polresta Batang.
+                        </p>
+                    </div>
+
+                    <!-- Result Box Realtime -->
+                    <div id="trackResultContainer" class="hidden border border-slate-200 rounded-2xl p-6 bg-slate-50 space-y-6">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-4 border-b border-slate-200 gap-4">
+                            <div>
+                                <span class="text-xs font-bold uppercase text-slate-400">Nomor Verifikasi</span>
+                                <h4 id="res-code" class="text-xl font-mono font-extrabold text-polriBlue">-</h4>
+                                <span id="res-date" class="text-[11px] text-slate-500 block"></span>
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold uppercase text-slate-400">Status Terkini</span>
+                                <div id="res-status-badge" class="mt-1 px-3.5 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 border"></div>
+                            </div>
+                        </div>
+
+                        <!-- Kotak Catatan Perbaikan (Jika Status: Perlu Perbaikan) -->
+                        <div id="res-perbaikan-box" class="hidden bg-rose-50 border-l-4 border-rose-500 p-5 rounded-xl space-y-3">
+                            <div class="flex items-center gap-2 text-rose-800 font-bold text-xs uppercase">
+                                <i class="fa-solid fa-triangle-exclamation text-base"></i>
+                                <span>Pemberitahuan: Ada Dokumen yang Keliru / Perlu Diperbaiki</span>
+                            </div>
+                            <div class="bg-white p-3 rounded-lg border border-rose-200">
+                                <span class="text-[11px] font-bold text-slate-500 uppercase block mb-1">Catatan Petugas Satreskrim:</span>
+                                <p id="res-catatan-text" class="text-xs text-rose-900 leading-relaxed font-semibold">-</p>
+                            </div>
+
+                            <!-- Rincian Verifikasi 4 Dokumen -->
+                            <div class="bg-white p-3 rounded-lg border border-rose-200 space-y-2">
+                                <span class="text-[11px] font-bold text-slate-700 uppercase block">Status Kelengkapan Dokumen:</span>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs" id="res-docs-checklist">
+                                    <!-- Diisi via JS -->
+                                </div>
+                            </div>
+
+                            <div class="pt-1 flex flex-wrap gap-2">
+                                <button type="button" onclick="openReuploadModal()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-4 py-2 rounded-lg text-xs transition inline-flex items-center gap-1.5 shadow-sm">
+                                    <i class="fa-solid fa-cloud-arrow-up"></i> Unggah Ulang Dokumen yang Keliru
+                                </button>
+                                <a href="https://wa.me/6285784272543" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-lg text-xs transition inline-flex items-center gap-1.5 shadow-sm">
+                                    <i class="fa-brands fa-whatsapp"></i> Hubungi Petugas via WA
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Kotak Info Jadwal (Jika Status: Diverifikasi) -->
+                        <div id="res-jadwal-box" class="hidden bg-emerald-50 border-l-4 border-emerald-500 p-4 rounded-xl space-y-1">
+                            <div class="flex items-center gap-2 text-emerald-800 font-bold text-xs uppercase">
+                                <i class="fa-solid fa-circle-check text-base"></i>
+                                <span>Surat Telah Siap! Silakan Cek Jadwal Pengambilan</span>
+                            </div>
+                            <p id="res-jadwal-text" class="text-xs text-emerald-900 font-semibold">-</p>
+                            <div class="pt-2">
+                                <button onclick="goToScheduleFromTrack()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-1.5 rounded-lg text-xs transition inline-flex items-center gap-1.5 shadow-sm">
+                                    <i class="fa-solid fa-ticket"></i> Buka Tiket Pengambilan (D)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm bg-white p-4 rounded-xl border border-slate-200">
+                            <div>
+                                <span class="text-xs text-slate-500 block">Nama Pemohon</span>
+                                <strong id="res-name" class="text-slate-800 text-sm">-</strong>
+                                <span id="res-nik" class="text-[11px] text-slate-500 block mt-0.5">NIK: -</span>
+                            </div>
+                            <div>
+                                <span class="text-xs text-slate-500 block">Kendaraan & Nopol</span>
+                                <strong id="res-nopol" class="text-slate-800 font-mono text-sm block">-</strong>
+                                <span id="res-brand" class="text-[11px] text-slate-500 block mt-0.5">-</span>
+                            </div>
+                            <div>
+                                <span class="text-xs text-slate-500 block">Polsek Pengantar</span>
+                                <strong id="res-polsek" class="text-slate-800 text-sm">-</strong>
+                                <span class="text-[11px] text-slate-500 block mt-0.5">Polresta Batang</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h5 class="text-xs font-bold uppercase text-slate-600 mb-3">Timeline Proses Berkas</h5>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div id="step-1" class="p-3.5 rounded-xl border text-center transition">
+                                    <i class="fa-solid fa-file-circle-check text-xl mb-1"></i>
+                                    <h6 class="text-xs font-bold">1. Berkas Masuk</h6>
+                                    <p class="text-[10px] text-slate-500 mt-0.5">Telah diterima sistem</p>
+                                </div>
+                                <div id="step-2" class="p-3.5 rounded-xl border text-center transition">
+                                    <i class="fa-solid fa-user-shield text-xl mb-1"></i>
+                                    <h6 class="text-xs font-bold">2. Verifikasi Admin</h6>
+                                    <p class="text-[10px] text-slate-500 mt-0.5" id="step-2-desc">Pemeriksaan keabsahan</p>
+                                </div>
+                                <div id="step-3" class="p-3.5 rounded-xl border text-center transition">
+                                    <i class="fa-solid fa-calendar-days text-xl mb-1"></i>
+                                    <h6 class="text-xs font-bold">3. Jadwal & Ambil</h6>
+                                    <p class="text-[10px] text-slate-500 mt-0.5" id="step-3-desc">Pengambilan surat asli</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ======================================================== -->
+            <!-- TAB 4: JADWAL & TIKET PENGAMBILAN                        -->
+            <!-- ======================================================== -->
+            <section id="tab-schedule" class="tab-content hidden space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-polriBlue text-polriGold p-3 rounded-xl">
+                            <i class="fa-solid fa-calendar-check text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-polriBlue">Penjadwalan Pengambilan Surat & Tiket Resmi</h3>
+                            <p class="text-sm text-slate-500">Cek jadwal pengambilan surat kehilangan STNK Anda setelah diverifikasi petugas Satreskrim</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3 max-w-xl">
+                        <input type="text" id="schedInput" placeholder="Masukkan Nomor Verifikasi (Contoh: STNK-2026-001)" class="flex-grow bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm uppercase focus:outline-none focus:border-polriBlue font-mono">
+                        <button onclick="checkSchedule()" class="bg-polriBlue hover:bg-polriBlue-dark text-white font-bold px-6 py-3 rounded-xl shadow transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-ticket"></i> Lihat Jadwal & Tiket
+                        </button>
+                    </div>
+
+                    <div id="scheduleResultArea" class="hidden border border-emerald-200 bg-emerald-50/50 rounded-2xl p-6 space-y-6">
+                        <div class="flex items-center gap-3 text-emerald-800">
+                            <i class="fa-solid fa-circle-check text-3xl text-emerald-600"></i>
+                            <div>
+                                <h4 class="font-bold text-base">Notifikasi: Berkas Anda Telah Diverifikasi Satreskrim!</h4>
+                                <p class="text-xs text-slate-600">Silakan ambil surat kehilangan STNK asli di Satreskrim Polresta Batang sesuai jadwal resmi berikut.</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-white p-6 rounded-xl border border-emerald-200 shadow-sm items-center">
+                            <div class="space-y-3 text-sm">
+                                <div>
+                                    <span class="text-xs text-slate-500 block">Nama Pemohon:</span>
+                                    <strong id="sched-name" class="text-slate-800 text-base font-bold">-</strong>
+                                </div>
+                                <div>
+                                    <span class="text-xs text-slate-500 block">Nomor Polisi Kendaraan:</span>
+                                    <strong id="sched-nopol" class="text-polriBlue font-mono text-base font-bold">-</strong>
+                                </div>
+                                <div>
+                                    <span class="text-xs text-slate-500 block">Jadwal Pengambilan Resmi:</span>
+                                    <strong id="sched-datetime" class="text-emerald-700 font-bold text-base block mt-0.5">-</strong>
+                                </div>
+                                <div>
+                                    <span class="text-xs text-slate-500 block">Lokasi Pelayanan Satreskrim Polresta Batang:</span>
+                                    <span class="text-slate-700 text-xs leading-relaxed block mt-0.5">Gedung Satuan Reserse Kriminal, Jl. Gajah Mada No.200, Dracik Barat, Kec. Batang, Kab. Batang</span>
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-center justify-center bg-slate-50 p-6 rounded-xl border border-slate-200 shadow-inner text-center">
+                                <div class="bg-white p-3 rounded-xl border border-slate-300 shadow-sm mb-2" id="qrContainer">
+                                    <i class="fa-solid fa-qrcode text-6xl text-polriBlue"></i>
+                                </div>
+                                <span class="text-[10px] font-bold text-slate-500 uppercase">TIKET PENGAMBILAN RESMI</span>
+                                <span id="sched-ticket-code" class="text-sm font-mono font-extrabold text-polriBlue mt-0.5">-</span>
+                                <a id="waConfirmBtn" href="#" target="_blank" class="mt-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition inline-flex items-center gap-1.5 shadow-sm">
+                                    <i class="fa-brands fa-whatsapp"></i> Konfirmasi WA Admin Satreskrim
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ======================================================== -->
+            <!-- TAB 5: PENILAIAN PELAYANAN / IKM                         -->
+            <!-- ======================================================== -->
+            <section id="tab-feedback" class="tab-content hidden space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="bg-polriBlue text-polriGold p-3 rounded-xl">
+                            <i class="fa-solid fa-star-half-stroke text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-polriBlue">Survei Indeks Kepuasan Masyarakat (IKM)</h3>
+                            <p class="text-sm text-slate-500">Bantu kami meningkatkan mutu pelayanan penerbitan surat kehilangan di Satreskrim Polresta Batang</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <form id="feedbackForm" onsubmit="handleFeedback(event)" class="space-y-4 bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                            <h4 class="font-bold text-slate-800 text-sm mb-2"><i class="fa-solid fa-pen-to-square text-polriBlue mr-1"></i> Berikan Penilaian & Ulasan</h4>
+                            
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nama Masyarakat</label>
+                                <input type="text" id="fb_name" value="<?= htmlspecialchars($isLoggedIn ? $userName : '') ?>" placeholder="Nama Pelapor / Pemohon" class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-polriBlue">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Rating Pelayanan</label>
+                                <div class="flex gap-2 text-2xl text-amber-400 cursor-pointer" id="ratingStars">
+                                    <i class="fa-solid fa-star" onclick="setRating(1)"></i>
+                                    <i class="fa-solid fa-star" onclick="setRating(2)"></i>
+                                    <i class="fa-solid fa-star" onclick="setRating(3)"></i>
+                                    <i class="fa-solid fa-star" onclick="setRating(4)"></i>
+                                    <i class="fa-solid fa-star" onclick="setRating(5)"></i>
+                                </div>
+                                <input type="hidden" id="fb_rating" value="5">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Kritik & Saran <span class="text-red-500">*</span></label>
+                                <textarea id="fb_comment" rows="3" required placeholder="Tuliskan pengalaman pelayanan di Satreskrim Polresta Batang..." class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-polriBlue"></textarea>
+                            </div>
+
+                            <button type="submit" id="btnSubmitFeedback" class="w-full bg-polriBlue hover:bg-polriBlue-dark text-white font-bold py-3 rounded-xl shadow transition text-sm flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-paper-plane"></i> <span>Kirim Penilaian Pelayanan</span>
+                            </button>
+                        </form>
+
+                        <div class="space-y-4">
+                            <h4 class="font-bold text-slate-800 text-sm mb-2"><i class="fa-solid fa-comments text-polriBlue mr-1"></i> Ulasan & Testimoni Masyarakat</h4>
+                            <div id="feedbackList" class="space-y-3 max-h-[350px] overflow-y-auto pr-1">
+                                <?php if (empty($initialFeedbacks)): ?>
+                                    <p class="text-slate-400 text-xs italic text-center py-4">Belum ada ulasan masyarakat. Jadilah yang pertama memberikan ulasan!</p>
+                                <?php else: ?>
+                                    <?php foreach ($initialFeedbacks as $fb): ?>
+                                        <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl space-y-2">
+                                            <div class="flex justify-between items-center">
+                                                <strong class="text-xs font-bold text-slate-800"><?= htmlspecialchars($fb['nama']) ?></strong>
+                                                <div class="text-amber-400 text-xs">
+                                                    <?php for ($s = 0; $s < (int)$fb['rating']; $s++): ?>
+                                                        <i class="fa-solid fa-star"></i>
+                                                    <?php endfor; ?>
+                                                </div>
+                                            </div>
+                                            <p class="text-xs text-slate-600 leading-relaxed">"<?= htmlspecialchars($fb['komentar']) ?>"</p>
+                                            <span class="text-[10px] text-slate-400 block text-right"><?= date('d/m/Y H:i', strtotime($fb['created_at'])) ?> WIB</span>
+                                        </div>
+                                    <?php endforeach; ?>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ======================================================== -->
+            <!-- TAB 6: QR CODE APLIKASI WEB                              -->
+            <!-- ======================================================== -->
+            <section id="tab-qrcode" class="tab-content hidden space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 max-w-xl mx-auto text-center space-y-6">
+                    <div class="inline-block bg-polriBlue text-polriGold p-3.5 rounded-2xl">
+                        <i class="fa-solid fa-qrcode text-3xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-polriBlue">QR Code Akses Aplikasi Web</h3>
+                        <p class="text-sm text-slate-500 mt-1">Pindai kode QR di bawah ini menggunakan kamera ponsel untuk langsung mengakses portal layanan Satreskrim Polresta Batang.</p>
+                    </div>
+
+                    <div class="bg-slate-50 border-2 border-dashed border-slate-300 p-8 rounded-2xl flex flex-col items-center justify-center space-y-4">
+                        <div class="bg-white p-4 rounded-xl shadow-md border border-slate-200">
+                            <i class="fa-solid fa-qrcode text-8xl text-polriBlue"></i>
+                        </div>
+                        <span class="text-xs font-mono font-bold text-slate-700 bg-blue-50 px-3 py-1 rounded-full border border-blue-200">STNK.POLRESTA-BATANG.WEB.ID</span>
+                    </div>
+
+                    <p class="text-xs text-slate-500">Anda dapat membagikan QR Code ini ke media sosial atau grup warga agar memudahkan masyarakat mengurus surat kehilangan STNK.</p>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- Footer Resmi -->
+    <footer class="bg-polriBlue-dark text-slate-400 border-t border-slate-800 text-xs py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <div>
+                <p class="font-bold text-white uppercase tracking-wider">Satuan Reserse Kriminal - Polresta Batang</p>
+                <p class="text-slate-400 mt-0.5">Jl. Gajah Mada No.200, Dracik Barat, Proyonanggan Sel., Kec. Batang, Kab. Batang, Jawa Tengah 51211</p>
+            </div>
+            <div class="text-slate-400">
+                &copy; 2026 Polri Presisi. All Rights Reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Custom Modal / PopUp -->
+    <div id="customModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 text-center space-y-4 shadow-2xl border border-slate-200">
+            <div id="modalIcon" class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-2xl">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <h3 id="modalTitle" class="text-lg font-bold text-slate-800">Berhasil!</h3>
+            <div id="modalDesc" class="text-xs text-slate-600 leading-relaxed">-</div>
+            <button onclick="closeModal()" class="w-full bg-polriBlue text-white font-bold py-2.5 rounded-xl text-sm transition hover:bg-polriBlue-dark">
+                Tutup & Lanjutkan
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Upload Ulang Dokumen Perbaikan -->
+    <div id="reuploadModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden overflow-y-auto p-3 sm:p-6 flex items-center justify-center">
+        <div class="bg-white rounded-2xl max-w-lg w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 my-auto overflow-hidden">
+            <!-- Header Modal -->
+            <div class="flex items-center justify-between p-5 pb-3 border-b border-slate-200 bg-white flex-shrink-0">
+                <div class="flex items-center gap-2">
+                    <div class="bg-rose-100 text-rose-700 p-2 rounded-lg text-sm">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-polriBlue">Unggah Ulang Dokumen Perbaikan</h3>
+                </div>
+                <button type="button" onclick="closeReuploadModal()" class="text-slate-400 hover:text-slate-600 text-lg p-1">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Body Modal (Scrollable) -->
+            <form id="reuploadForm" onsubmit="handleReuploadSubmit(event)" class="flex flex-col flex-grow overflow-hidden">
+                <div class="p-5 overflow-y-auto space-y-3.5 flex-grow">
+                    <input type="hidden" id="reupload_code" name="reupload_code">
+                    <input type="hidden" name="action" value="reupload">
+
+                    <div class="bg-blue-50 border border-blue-200 p-3 rounded-xl text-xs space-y-1">
+                        <p class="text-slate-600">Nomor Verifikasi: <strong id="reupload_code_badge" class="font-mono text-polriBlue text-sm">-</strong></p>
+                        <p class="text-slate-500 text-[11px]">Pilih dan unggah hanya file dokumen yang perlu diperbaiki (Format: JPG, PNG, atau PDF). File lain yang sudah sesuai tidak perlu diubah.</p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+                            <label class="block font-bold text-slate-700 mb-1">1. Surat Kehilangan Polsek</label>
+                            <input type="file" name="file_polsek" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-polriBlue file:text-white cursor-pointer">
+                        </div>
+
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+                            <label class="block font-bold text-slate-700 mb-1">2. Bukti Siaran Radio</label>
+                            <input type="file" name="file_radio" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-polriBlue file:text-white cursor-pointer">
+                        </div>
+
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+                            <label class="block font-bold text-slate-700 mb-1">3. Fotocopy BPKB Kendaraan</label>
+                            <input type="file" name="file_bpkb" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-polriBlue file:text-white cursor-pointer">
+                        </div>
+
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+                            <label class="block font-bold text-slate-700 mb-1">4. Fotocopy KTP Pemohon</label>
+                            <input type="file" name="file_ktp" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-polriBlue file:text-white cursor-pointer">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Modal -->
+                <div class="flex gap-2 p-4 sm:p-5 pt-3 border-t border-slate-200 bg-slate-50 flex-shrink-0">
+                    <button type="button" onclick="closeReuploadModal()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-2.5 rounded-xl text-xs transition">
+                        Batal
+                    </button>
+                    <button type="submit" id="btnSubmitReupload" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1 shadow">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Kirim Dokumen Perbaikan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript Dinamis & AJAX Integrasi -->
+    <script>
+        // Switch Tab Public
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-polriGold', 'text-polriBlue-dark');
+                btn.classList.add('hover:bg-blue-900/60', 'text-slate-200');
+            });
+
+            const targetTab = document.getElementById('tab-' + tabId);
+            if (targetTab) {
+                targetTab.classList.remove('hidden');
+            }
+
+            const activeBtn = document.getElementById('nav-' + tabId);
+            if (activeBtn) {
+                activeBtn.classList.remove('hover:bg-blue-900/60', 'text-slate-200');
+                activeBtn.classList.add('bg-polriGold', 'text-polriBlue-dark');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Checklist Dokumen Interaktif (B)
+        document.querySelectorAll('.req-check').forEach(chk => {
+            chk.addEventListener('change', () => {
+                let checkedCount = document.querySelectorAll('.req-check:checked').length;
+                let percent = (checkedCount / 4) * 100;
+                document.getElementById('checklist-progress').style.width = percent + '%';
+                document.getElementById('checklist-status-text').innerText = `${checkedCount} dari 4 dokumen telah dilengkapi.`;
+            });
+        });
+
+        // Handle Pengajuan Berkas (C) via AJAX ke proses_pengajuan.php
+        function handleSubmission(e) {
+            e.preventDefault();
+
+            const btn = document.getElementById('btnSubmitPengajuan');
+            const originalBtnHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses Permohonan...';
+
+            const formData = new FormData(document.getElementById('submissionForm'));
+            formData.append('is_ajax', '1');
+
+            fetch('proses_pengajuan.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(res => {
+                btn.disabled = false;
+                btn.innerHTML = originalBtnHtml;
+
+                if (res.success) {
+                    const code = res.data.nomor_verifikasi;
+                    showModal(
+                        'Permohonan Berhasil Terkirim!',
+                        `Permohonan Anda telah resmi terdaftar di Sistem Pelayanan Satreskrim Polresta Batang.<br><br>Nomor Verifikasi Anda:<br><strong class="text-polriBlue text-base font-mono bg-blue-50 px-3 py-1 rounded-lg border border-blue-200">${code}</strong><br><br>Simpan nomor verifikasi ini untuk memantau status pemeriksaan berkas.`
+                    );
+
+                    document.getElementById('submissionForm').reset();
+                    document.getElementById('trackInput').value = code;
+                    trackStatusByCode(code);
+                } else {
+                    showModal('Gagal Mengajukan', res.message || 'Terjadi kendala saat memproses berkas.', false);
+                }
+            })
+            .catch(err => {
+                btn.disabled = false;
+                btn.innerHTML = originalBtnHtml;
+                showModal('Kendala Jaringan', 'Gagal menghubungi server pelayanan. Silakan periksa koneksi Anda.', false);
+            });
+        }
+
+        // Lacak Status (C) via AJAX
+        function trackStatus() {
+            const code = document.getElementById('trackInput').value.trim().toUpperCase();
+            if (!code) {
+                showModal('Peringatan', 'Masukkan Nomor Verifikasi terlebih dahulu.', false);
+                return;
+            }
+            trackStatusByCode(code);
+        }
+
+        function loadSampleTrack(code) {
+            document.getElementById('trackInput').value = code;
+            trackStatusByCode(code);
+        }
+
+        function trackStatusByCode(code) {
+            const container = document.getElementById('trackResultContainer');
+
+            fetch(`api.php?action=track_status&code=${encodeURIComponent(code)}`)
+            .then(res => res.json())
+            .then(res => {
+                container.classList.remove('hidden');
+
+                if (!res.success) {
+                    document.getElementById('res-code').innerText = code;
+                    document.getElementById('res-date').innerText = '';
+                    document.getElementById('res-status-badge').className = 'mt-1 px-3.5 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 bg-red-100 text-red-700 border-red-300 border';
+                    document.getElementById('res-status-badge').innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> NOMOR TIDAK DITEMUKAN';
+                    document.getElementById('res-name').innerText = '-';
+                    document.getElementById('res-nik').innerText = 'NIK: -';
+                    document.getElementById('res-nopol').innerText = '-';
+                    document.getElementById('res-brand').innerText = '-';
+                    document.getElementById('res-polsek').innerText = '-';
+                    document.getElementById('res-perbaikan-box').classList.add('hidden');
+                    document.getElementById('res-jadwal-box').classList.add('hidden');
+
+                    document.getElementById('step-1').className = 'p-3.5 rounded-xl border text-center bg-slate-100 text-slate-400 border-slate-200';
+                    document.getElementById('step-2').className = 'p-3.5 rounded-xl border text-center bg-slate-100 text-slate-400 border-slate-200';
+                    document.getElementById('step-3').className = 'p-3.5 rounded-xl border text-center bg-slate-100 text-slate-400 border-slate-200';
+                    return;
+                }
+
+                const data = res.data;
+                document.getElementById('res-code').innerText = data.nomor_verifikasi;
+                document.getElementById('res-date').innerText = 'Diajukan: ' + data.created_at;
+                document.getElementById('res-name').innerText = data.nama;
+                document.getElementById('res-nik').innerText = 'NIK: ' + data.nik;
+                document.getElementById('res-nopol').innerText = data.nopol;
+                document.getElementById('res-brand').innerText = data.merek;
+                document.getElementById('res-polsek').innerText = data.polsek;
+
+                const badge = document.getElementById('res-status-badge');
+                const s1 = document.getElementById('step-1');
+                const s2 = document.getElementById('step-2');
+                const s3 = document.getElementById('step-3');
+                const s2Desc = document.getElementById('step-2-desc');
+                const s3Desc = document.getElementById('step-3-desc');
+                const perbaikanBox = document.getElementById('res-perbaikan-box');
+                const jadwalBox = document.getElementById('res-jadwal-box');
+
+                if (data.status === 'Menunggu Verifikasi') {
+                    badge.className = 'mt-1 px-3.5 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 bg-amber-100 text-amber-800 border-amber-300 border';
+                    badge.innerHTML = '<i class="fa-solid fa-clock-rotate-left"></i> MENUNGGU VERIFIKASI (PENDING)';
+
+                    s1.className = 'p-3.5 rounded-xl border text-center bg-emerald-50 text-emerald-700 border-emerald-300 font-semibold';
+                    s2.className = 'p-3.5 rounded-xl border text-center bg-amber-50 text-amber-700 border-amber-300 animate-pulse font-bold';
+                    s2Desc.innerText = 'Dalam Antrian Pemeriksaan';
+                    s3.className = 'p-3.5 rounded-xl border text-center bg-slate-100 text-slate-400 border-slate-200';
+                    s3Desc.innerText = 'Belum Dijadwalkan';
+
+                    perbaikanBox.classList.add('hidden');
+                    jadwalBox.classList.add('hidden');
+
+                } else if (data.status === 'Perlu Perbaikan') {
+                    badge.className = 'mt-1 px-3.5 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 bg-rose-100 text-rose-800 border-rose-300 border';
+                    badge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> PERLU PERBAIKAN BERKAS';
+
+                    s1.className = 'p-3.5 rounded-xl border text-center bg-emerald-50 text-emerald-700 border-emerald-300 font-semibold';
+                    s2.className = 'p-3.5 rounded-xl border text-center bg-rose-50 text-rose-700 border-rose-300 font-bold';
+                    s2Desc.innerText = 'Ada Dokumen Salah/Kurang';
+                    s3.className = 'p-3.5 rounded-xl border text-center bg-slate-100 text-slate-400 border-slate-200';
+                    s3Desc.innerText = 'Menunggu Perbaikan';
+
+                    perbaikanBox.classList.remove('hidden');
+                    document.getElementById('res-catatan-text').innerText = data.catatan_perbaikan || 'Ada dokumen yang kurang lengkap atau salah. Silakan unggah ulang dokumen yang diminta.';
+                    
+                    // Render status 4 dokumen
+                    const docsList = [
+                        { name: '1. Surat Kehilangan Polsek', valid: data.check_polsek === 1 },
+                        { name: '2. Bukti Siaran Radio', valid: data.check_radio === 1 },
+                        { name: '3. Fotocopy BPKB', valid: data.check_bpkb === 1 },
+                        { name: '4. Fotocopy KTP Pemohon', valid: data.check_ktp === 1 }
+                    ];
+
+                    let docsHtml = '';
+                    docsList.forEach(doc => {
+                        if (doc.valid) {
+                            docsHtml += `
+                                <div class="flex items-center gap-2 p-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-medium">
+                                    <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                                    <span>${doc.name}: <strong>Sesuai / Valid</strong></span>
+                                </div>
+                            `;
+                        } else {
+                            docsHtml += `
+                                <div class="flex items-center gap-2 p-2 rounded-lg bg-rose-50 text-rose-800 border border-rose-200 font-medium">
+                                    <i class="fa-solid fa-circle-xmark text-rose-600"></i>
+                                    <span>${doc.name}: <strong class="text-rose-700">Perlu Diperbaiki</strong></span>
+                                </div>
+                            `;
+                        }
+                    });
+                    document.getElementById('res-docs-checklist').innerHTML = docsHtml;
+
+                    // Simpan kode untuk reupload
+                    window.currentTrackCode = data.nomor_verifikasi;
+                    jadwalBox.classList.add('hidden');
+
+                } else { // Diverifikasi/Selesai
+                    badge.className = 'mt-1 px-3.5 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 border-emerald-300 border';
+                    badge.innerHTML = '<i class="fa-solid fa-circle-check"></i> DIVERIFIKASI / SIAP DIAMBIL';
+
+                    s1.className = 'p-3.5 rounded-xl border text-center bg-emerald-50 text-emerald-700 border-emerald-300';
+                    s2.className = 'p-3.5 rounded-xl border text-center bg-emerald-50 text-emerald-700 border-emerald-300 font-semibold';
+                    s2Desc.innerText = 'Berkas Sah & Valid';
+                    s3.className = 'p-3.5 rounded-xl border text-center bg-emerald-50 text-emerald-700 border-emerald-300 font-bold';
+                    s3Desc.innerText = 'Jadwal & Tiket Siap';
+
+                    perbaikanBox.classList.add('hidden');
+                    jadwalBox.classList.remove('hidden');
+                    document.getElementById('res-jadwal-text').innerText = data.jadwal_pengambilan ? `Jadwal: ${data.jadwal_pengambilan} (Tiket: ${data.nomor_tiket})` : 'Surat sudah diverifikasi dan dapat diambil di Satreskrim Polresta Batang.';
+                }
+            })
+            .catch(() => {
+                showModal('Kesalahan', 'Gagal memuat status dari server.', false);
+            });
+        }
+
+        function goToScheduleFromTrack() {
+            const code = document.getElementById('res-code').innerText;
+            document.getElementById('schedInput').value = code;
+            switchTab('schedule');
+            checkSchedule();
+        }
+
+        // Jadwal Otomatis (D) via AJAX
+        function checkSchedule() {
+            const code = document.getElementById('schedInput').value.trim().toUpperCase();
+            const area = document.getElementById('scheduleResultArea');
+
+            if (!code) {
+                showModal('Peringatan', 'Masukkan nomor verifikasi terlebih dahulu.', false);
+                return;
+            }
+
+            fetch(`api.php?action=check_schedule&code=${encodeURIComponent(code)}`)
+            .then(res => res.json())
+            .then(res => {
+                if (!res.success) {
+                    area.classList.add('hidden');
+                    if (res.status_type === 'PENDING') {
+                        showModal('Masih Menunggu Verifikasi', res.message, false);
+                    } else if (res.status_type === 'PERLU_PERBAIKAN') {
+                        showModal('Perlu Perbaikan Dokumen', res.message, false);
+                    } else {
+                        showModal('Data Tidak Ditemukan', res.message, false);
+                    }
+                    return;
+                }
+
+                const data = res.data;
+                document.getElementById('sched-name').innerText = data.nama;
+                document.getElementById('sched-nopol').innerText = data.nopol;
+                document.getElementById('sched-datetime').innerText = data.jadwal;
+                document.getElementById('sched-ticket-code').innerText = data.nomor_tiket;
+
+                const waMsg = `Halo Admin Satreskrim Polresta Batang, saya ${data.nama} dengan Nomor Verifikasi ${code} (Nopol: ${data.nopol}, Tiket: ${data.nomor_tiket}) ingin mengonfirmasi jadwal pengambilan surat kehilangan STNK.`;
+                document.getElementById('waConfirmBtn').href = `https://wa.me/6285784272543?text=${encodeURIComponent(waMsg)}`;
+
+                area.classList.remove('hidden');
+            })
+            .catch(() => {
+                showModal('Kesalahan', 'Gagal memeriksa jadwal.', false);
+            });
+        }
+
+        // Penilaian / Feedback (E)
+        function setRating(score) {
+            document.getElementById('fb_rating').value = score;
+            const stars = document.querySelectorAll('#ratingStars i');
+            stars.forEach((star, index) => {
+                if (index < score) {
+                    star.className = 'fa-solid fa-star text-amber-400';
+                } else {
+                    star.className = 'fa-solid fa-star text-slate-300';
+                }
+            });
+        }
+
+        function handleFeedback(e) {
+            e.preventDefault();
+            const name = document.getElementById('fb_name').value || 'Masyarakat Umum';
+            const rating = document.getElementById('fb_rating').value;
+            const comment = document.getElementById('fb_comment').value;
+
+            const btn = document.getElementById('btnSubmitFeedback');
+            btn.disabled = true;
+
+            const formData = new FormData();
+            formData.append('action', 'submit_feedback');
+            formData.append('fb_name', name);
+            formData.append('fb_rating', rating);
+            formData.append('fb_comment', comment);
+
+            fetch('api.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(res => {
+                btn.disabled = false;
+                if (res.success) {
+                    let starHtml = '';
+                    for (let i = 0; i < 5; i++) {
+                        starHtml += `<i class="fa-solid fa-star ${i < rating ? 'text-amber-400' : 'text-slate-300'}"></i>`;
+                    }
+
+                    const list = document.getElementById('feedbackList');
+                    list.insertAdjacentHTML('afterbegin', `
+                        <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl space-y-2 animate-pulse">
+                            <div class="flex justify-between items-center">
+                                <strong class="text-xs font-bold text-slate-800">${escapeHtml(name)}</strong>
+                                <div class="text-xs">${starHtml}</div>
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed">"${escapeHtml(comment)}"</p>
+                            <span class="text-[10px] text-slate-400 block text-right">Baru saja</span>
+                        </div>
+                    `);
+
+                    document.getElementById('fb_comment').value = '';
+                    setRating(5);
+                    showModal('Terima Kasih!', 'Ulasan dan penilaian IKM Anda telah berhasil disimpan ke database Satreskrim Polresta Batang.');
+                } else {
+                    showModal('Gagal Mengirim', res.message, false);
+                }
+            })
+            .catch(() => {
+                btn.disabled = false;
+                showModal('Kesalahan', 'Gagal mengirim ulasan ke database.', false);
+            });
+        }
+
+        // Modal Helper
+        function showModal(title, desc, isSuccess = true) {
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalDesc').innerHTML = desc;
+            const icon = document.getElementById('modalIcon');
+            if (isSuccess) {
+                icon.className = 'w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-2xl';
+                icon.innerHTML = '<i class="fa-solid fa-check"></i>';
+            } else {
+                icon.className = 'w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto text-2xl';
+                icon.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+            }
+            document.getElementById('customModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('customModal').classList.add('hidden');
+        }
+
+        // Reupload Modal Handlers
+        function openReuploadModal() {
+            const code = window.currentTrackCode || document.getElementById('res-code').innerText;
+            document.getElementById('reupload_code').value = code;
+            document.getElementById('reupload_code_badge').innerText = code;
+            document.getElementById('reuploadForm').reset();
+            document.getElementById('reuploadModal').classList.remove('hidden');
+        }
+
+        function closeReuploadModal() {
+            document.getElementById('reuploadModal').classList.add('hidden');
+        }
+
+        function handleReuploadSubmit(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnSubmitReupload');
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengunggah Berkas...';
+
+            const formData = new FormData(document.getElementById('reuploadForm'));
+            formData.append('is_ajax', '1');
+
+            fetch('proses_pengajuan.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(res => {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+                if (res.success) {
+                    closeReuploadModal();
+                    showModal('Berhasil Diunggah!', res.message);
+                    trackStatusByCode(document.getElementById('reupload_code').value);
+                } else {
+                    showModal('Gagal Mengunggah', res.message, false);
+                }
+            })
+            .catch(() => {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+                showModal('Kesalahan', 'Gagal mengunggah dokumen perbaikan. Periksa file dan koneksi server.', false);
+            });
+        }
+
+        function escapeHtml(text) {
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+    </script>
+</body>
+</html>
+
