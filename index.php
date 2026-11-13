@@ -64,6 +64,7 @@ if ($isLoggedIn && !$isAdmin) {
     <!-- Font Inter & FontAwesome Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <link rel="icon" type="image/jpeg" href="assets/img/logo.png">
     <style>
         body { font-family: 'Inter', sans-serif; }
@@ -692,14 +693,22 @@ if ($isLoggedIn && !$isAdmin) {
                                 </div>
                             </div>
                             <div class="flex flex-col items-center justify-center bg-slate-50 p-6 rounded-xl border border-slate-200 shadow-inner text-center">
-                                <div class="bg-white p-3 rounded-xl border border-slate-300 shadow-sm mb-2" id="qrContainer">
-                                    <i class="fa-solid fa-qrcode text-6xl text-polriBlue"></i>
+                                <div class="bg-white p-3 rounded-xl border-2 border-polriGold shadow-md mb-2 flex items-center justify-center min-w-[130px] min-h-[130px]" id="qrContainer">
+                                    <div id="ticket-qrcode">
+                                        <i class="fa-solid fa-qrcode text-6xl text-polriBlue"></i>
+                                    </div>
                                 </div>
                                 <span class="text-[10px] font-bold text-slate-500 uppercase">TIKET PENGAMBILAN RESMI</span>
                                 <span id="sched-ticket-code" class="text-sm font-mono font-extrabold text-polriBlue mt-0.5">-</span>
-                                <a id="waConfirmBtn" href="#" target="_blank" class="mt-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition inline-flex items-center gap-1.5 shadow-sm">
-                                    <i class="fa-brands fa-whatsapp"></i> Konfirmasi WA Admin Satreskrim
-                                </a>
+                                
+                                <div class="mt-4 flex flex-col sm:flex-row gap-2 w-full justify-center">
+                                    <a id="waConfirmBtn" href="#" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition inline-flex items-center justify-center gap-1.5 shadow-sm">
+                                        <i class="fa-brands fa-whatsapp"></i> Konfirmasi WA
+                                    </a>
+                                    <button type="button" onclick="window.print()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3.5 py-2 rounded-xl transition inline-flex items-center justify-center gap-1 shadow-sm">
+                                        <i class="fa-solid fa-print"></i> Cetak Tiket
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -784,22 +793,41 @@ if ($isLoggedIn && !$isAdmin) {
             <!-- ======================================================== -->
             <section id="tab-qrcode" class="tab-content hidden space-y-6">
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 max-w-xl mx-auto text-center space-y-6">
-                    <div class="inline-block bg-polriBlue text-polriGold p-3.5 rounded-2xl">
+                    <div class="inline-block bg-polriBlue text-polriGold p-3.5 rounded-2xl shadow-md">
                         <i class="fa-solid fa-qrcode text-3xl"></i>
                     </div>
                     <div>
-                        <h3 class="text-xl font-bold text-polriBlue">QR Code Akses Aplikasi Web</h3>
-                        <p class="text-sm text-slate-500 mt-1">Pindai kode QR di bawah ini menggunakan kamera ponsel untuk langsung mengakses portal layanan Satreskrim Polresta Batang.</p>
+                        <h3 class="text-xl font-extrabold text-polriBlue">QR Code Akses Aplikasi Web</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">Pindai kode QR resmi di bawah ini menggunakan kamera HP untuk langsung membuka Sistem Pelayanan Satreskrim Polresta Batang.</p>
                     </div>
 
-                    <div class="bg-slate-50 border-2 border-dashed border-slate-300 p-8 rounded-2xl flex flex-col items-center justify-center space-y-4">
-                        <div class="bg-white p-4 rounded-xl shadow-md border border-slate-200">
-                            <i class="fa-solid fa-qrcode text-8xl text-polriBlue"></i>
+                    <!-- Frame QR Code Asli -->
+                    <div class="bg-gradient-to-b from-slate-50 to-blue-50/50 border-2 border-dashed border-polriBlue/30 p-8 rounded-3xl flex flex-col items-center justify-center space-y-4 shadow-inner">
+                        <div class="bg-white p-4 rounded-2xl shadow-xl border-4 border-polriGold flex flex-col items-center justify-center">
+                            <div id="portal-qrcode" class="flex items-center justify-center"></div>
                         </div>
-                        <span class="text-xs font-mono font-bold text-slate-700 bg-blue-50 px-3 py-1 rounded-full border border-blue-200">STNK.POLRESTA-BATANG.WEB.ID</span>
+                        
+                        <div class="space-y-1 text-center">
+                            <span id="portal-domain-badge" class="text-xs font-mono font-extrabold text-polriBlue bg-white px-4 py-1.5 rounded-full border border-blue-200 shadow-sm inline-block uppercase tracking-wider">
+                                SIPELITAREKSRIMPOLESTABATANG.COM
+                            </span>
+                            <p class="text-[11px] text-slate-500 font-medium">Bisa langsung dipindai dari kamera HP atau aplikasi QR Scanner</p>
+                        </div>
                     </div>
 
-                    <p class="text-xs text-slate-500">Anda dapat membagikan QR Code ini ke media sosial atau grup warga agar memudahkan masyarakat mengurus surat kehilangan STNK.</p>
+                    <!-- Tombol Aksi QR -->
+                    <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+                        <button type="button" onclick="downloadPortalQr()" class="bg-polriBlue hover:bg-polriBlue-dark text-white font-bold px-5 py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow">
+                            <i class="fa-solid fa-download"></i> Unduh Gambar QR Code
+                        </button>
+                        <button type="button" onclick="copyPortalLink()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-5 py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-2 border border-slate-300">
+                            <i class="fa-solid fa-copy"></i> Salin Link Website
+                        </button>
+                    </div>
+
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        Anda dapat mengunduh dan mencetak QR Code ini untuk banner/standing banner loket Satreskrim Polresta Batang, atau membagikannya ke media sosial dan grup warga agar masyarakat mudah mengakses layanan.
+                    </p>
                 </div>
             </section>
         </div>
@@ -915,6 +943,9 @@ if ($isLoggedIn && !$isAdmin) {
             if (activeBtn) {
                 activeBtn.classList.remove('hover:bg-blue-900/60', 'text-slate-200');
                 activeBtn.classList.add('bg-polriGold', 'text-polriBlue-dark');
+            }
+            if (tabId === 'qrcode') {
+                initPortalQr();
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -1147,6 +1178,25 @@ if ($isLoggedIn && !$isAdmin) {
                 document.getElementById('sched-datetime').innerText = data.jadwal;
                 document.getElementById('sched-ticket-code').innerText = data.nomor_tiket;
 
+                // Render Dynamic Ticket QR Code (Scan untuk verifikasi tiket fisik)
+                const ticketQr = document.getElementById('ticket-qrcode');
+                if (ticketQr) {
+                    ticketQr.innerHTML = '';
+                    const verifyUrl = `${window.location.origin}${window.location.pathname}?tab=submission&code=${encodeURIComponent(code)}`;
+                    if (typeof QRCode !== 'undefined') {
+                        new QRCode(ticketQr, {
+                            text: verifyUrl,
+                            width: 120,
+                            height: 120,
+                            colorDark : "#002855",
+                            colorLight : "#ffffff",
+                            correctLevel : QRCode.CorrectLevel.M
+                        });
+                    } else {
+                        ticketQr.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(verifyUrl)}" alt="Tiket QR" class="w-28 h-28 mx-auto">`;
+                    }
+                }
+
                 const waMsg = `Halo Admin Satreskrim Polresta Batang, saya ${data.nama} dengan Nomor Verifikasi ${code} (Nopol: ${data.nopol}, Tiket: ${data.nomor_tiket}) ingin mengonfirmasi jadwal pengambilan surat kehilangan STNK.`;
                 document.getElementById('waConfirmBtn').href = `https://wa.me/6285784272543?text=${encodeURIComponent(waMsg)}`;
 
@@ -1305,14 +1355,88 @@ if ($isLoggedIn && !$isAdmin) {
             });
         }
 
+        // Generator Dynamic Portal QR Code
+        function initPortalQr() {
+            const target = document.getElementById('portal-qrcode');
+            if (!target) return;
+            target.innerHTML = '';
+            
+            // Mengambil URL portal saat ini secara dinamis
+            let currentUrl = (window.location.protocol.startsWith('http') && !window.location.hostname.includes('localhost')) 
+                ? window.location.origin + window.location.pathname.replace('index.php', '')
+                : 'https://sipelitareksrimpolestabatang.com/';
+
+            // Perbarui Badge Teks di bawah QR
+            const badge = document.getElementById('portal-domain-badge');
+            if (badge) {
+                try {
+                    const parsed = new URL(currentUrl);
+                    badge.innerText = parsed.hostname.toUpperCase();
+                } catch(e) {
+                    badge.innerText = 'SIPELITAREKSRIMPOLESTABATANG.COM';
+                }
+            }
+
+            // Generate QR Code menggunakan qrcodejs (100% lokal canvas/svg)
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(target, {
+                    text: currentUrl,
+                    width: 200,
+                    height: 200,
+                    colorDark : "#002855",
+                    colorLight : "#ffffff",
+                    correctLevel : QRCode.CorrectLevel.H
+                });
+            } else {
+                target.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(currentUrl)}" alt="QR Code Portal" class="w-48 h-48 rounded-lg">`;
+            }
+        }
+
+        function downloadPortalQr() {
+            const qrImg = document.querySelector('#portal-qrcode img') || document.querySelector('#portal-qrcode canvas');
+            if (!qrImg) {
+                showModal('Peringatan', 'QR Code sedang dimuat. Silakan coba sesaat lagi.', false);
+                return;
+            }
+            
+            let url = '';
+            if (qrImg.tagName.toLowerCase() === 'img') {
+                url = qrImg.src;
+            } else if (qrImg.tagName.toLowerCase() === 'canvas') {
+                url = qrImg.toDataURL('image/png');
+            }
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'QR_CODE_SATRESKRIM_POLRESTA_BATANG.png';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        function copyPortalLink() {
+            const currentUrl = (window.location.protocol.startsWith('http') && !window.location.hostname.includes('localhost')) 
+                ? window.location.origin + window.location.pathname.replace('index.php', '')
+                : 'https://sipelitareksrimpolestabatang.com/';
+                
+            navigator.clipboard.writeText(currentUrl).then(() => {
+                showModal('Link Berhasil Disalin!', `Tautan portal resmi Satreskrim Polresta Batang telah disalin:<br><br><strong class="font-mono text-polriBlue text-xs bg-blue-50 px-2 py-1 rounded border border-blue-200 block mt-1">${currentUrl}</strong>`);
+            }).catch(() => {
+                showModal('Link Website', `<strong class="font-mono text-polriBlue text-xs bg-blue-50 px-2 py-1 rounded border border-blue-200 block">${currentUrl}</strong>`);
+            });
+        }
+
         // Listener URL Parameter saat halaman dimuat
         document.addEventListener('DOMContentLoaded', function() {
+            initPortalQr();
+
             const params = new URLSearchParams(window.location.search);
             const targetTab = params.get('tab');
             const targetCode = params.get('code') || params.get('lacak');
 
             if (targetTab) {
                 switchTab(targetTab);
+                if (targetTab === 'qrcode') initPortalQr();
             }
             if (targetCode) {
                 if (!targetTab) switchTab('submission');
