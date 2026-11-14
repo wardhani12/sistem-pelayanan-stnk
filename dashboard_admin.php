@@ -322,21 +322,21 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
                                         <div class="flex flex-col sm:flex-row items-center justify-center gap-1.5">
                                             <!-- Tombol Verifikasi & Jadwal -->
                                             <button type="button" 
-                                                onclick='openStatusModal(<?= json_encode($row, JSON_HEX_APOS | JSON_HEX_QUOT) ?>)' 
+                                                onclick="openStatusModal(<?= $row['id'] ?>)" 
                                                 class="w-full sm:w-auto bg-polriBlue hover:bg-polriBlue-dark text-white px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition flex items-center justify-center gap-1 shadow-sm">
                                                 <i class="fa-solid fa-clipboard-check"></i> Verifikasi / Jadwal
                                             </button>
 
                                             <!-- Tombol Form & Cetak Surat Kehilangan Resmi Satreskrim -->
                                             <button type="button" 
-                                                onclick='openSuratModal(<?= json_encode($row, JSON_HEX_APOS | JSON_HEX_QUOT) ?>)' 
+                                                onclick="openSuratModal(<?= $row['id'] ?>)" 
                                                 class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 shadow-sm" title="Buka form & cetak Surat Kehilangan resmi">
                                                 <i class="fa-solid fa-print"></i> Cetak Surat
                                             </button>
 
                                             <!-- Tombol Edit Data Pengajuan -->
                                             <button type="button" 
-                                                onclick='openEditModal(<?= json_encode($row, JSON_HEX_APOS | JSON_HEX_QUOT) ?>)' 
+                                                onclick="openEditModal(<?= $row['id'] ?>)" 
                                                 class="w-full sm:w-auto bg-amber-500 hover:bg-amber-600 text-slate-900 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition flex items-center justify-center gap-1 shadow-sm" title="Koreksi data pemohon jika ada salah ketik">
                                                 <i class="fa-solid fa-pen-to-square"></i> Edit
                                             </button>
@@ -805,8 +805,18 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
     </div>
 
     <script>
+        // Data index seluruh permohonan untuk aksi modal yang cepat & bebas escape issue
+        const allPengajuanData = <?= json_encode(array_column($daftarPengajuan, null, 'id'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+
+        function getRowData(idOrRow) {
+            if (typeof idOrRow === 'object' && idOrRow !== null) return idOrRow;
+            return allPengajuanData[idOrRow] || null;
+        }
+
         // Buka Modal Status & Jadwal
-        function openStatusModal(row) {
+        function openStatusModal(idOrRow) {
+            const row = getRowData(idOrRow);
+            if (!row) return;
             window.currentStatusRow = row;
             document.getElementById('modal_status_id').value = row.id;
             document.getElementById('modal_status_code').innerText = `${row.nomor_verifikasi} - ${row.nama}`;
@@ -929,14 +939,16 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
         }
 
         // Buka Modal Edit Pengajuan
-        function openEditModal(row) {
+        function openEditModal(idOrRow) {
+            const row = getRowData(idOrRow);
+            if (!row) return;
             document.getElementById('edit_id').value = row.id;
-            document.getElementById('edit_nama').value = row.nama;
-            document.getElementById('edit_nik').value = row.nik;
-            document.getElementById('edit_no_hp').value = row.no_hp;
-            document.getElementById('edit_nopol').value = row.nopol;
-            document.getElementById('edit_merek').value = row.merek;
-            document.getElementById('edit_polsek').value = row.polsek_pengantar;
+            document.getElementById('edit_nama').value = row.nama || '';
+            document.getElementById('edit_nik').value = row.nik || '';
+            document.getElementById('edit_no_hp').value = row.no_hp || '';
+            document.getElementById('edit_nopol').value = row.nopol || '';
+            document.getElementById('edit_merek').value = row.merek || '';
+            document.getElementById('edit_polsek').value = row.polsek_pengantar || 'Polsek Batang Kota';
 
             document.getElementById('editModal').classList.remove('hidden');
         }
@@ -1005,71 +1017,98 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
         }
 
         // Buka Modal Form & Editor Surat Kehilangan Resmi Satreskrim
-        function openSuratModal(row) {
+        function openSuratModal(idOrRow) {
+            const row = getRowData(idOrRow);
+            if (!row || !row.id) {
+                showToast('Data permohonan tidak ditemukan.', 'error');
+                return;
+            }
             window.currentSuratRow = row;
-            document.getElementById('surat_id').value = row.id;
 
-            // Generate nomor surat dinas otomatis jika belum diset
+            const setField = (id1, id2, val) => {
+                const el = document.getElementById(id1) || (id2 ? document.getElementById(id2) : null);
+                if (el) el.value = (val !== null && val !== undefined) ? val : '';
+            };
+
+            setField('surat_id', null, row.id);
+            if (document.getElementById('surat_verif_badge')) {
+                document.getElementById('surat_verif_badge').innerText = row.nomor_verifikasi || '-';
+            }
+
             const dateObj = new Date();
             const romawi = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
             const blnRomawi = romawi[dateObj.getMonth()];
             const tahunNow = dateObj.getFullYear();
             const defaultNomor = `SKTLK / ${String(row.id).padStart(3, '0')} / ${blnRomawi} / ${tahunNow} / Reskrim`;
 
-            document.getElementById('surat_nomor_resmi').value = row.nomor_surat_resmi || defaultNomor;
-            document.getElementById('surat_nama_pelapor').value = row.nama || '';
-            document.getElementById('surat_nik').value = row.nik || '';
-            document.getElementById('surat_pekerjaan').value = row.pekerjaan || 'Wiraswasta / Karyawan';
-            document.getElementById('surat_tempat_lahir').value = row.tempat_lahir || 'Batang';
-            document.getElementById('surat_tanggal_lahir').value = row.tanggal_lahir || '';
-            document.getElementById('surat_alamat').value = row.alamat_pemohon || 'Kabupaten Batang, Jawa Tengah';
+            setField('surat_nomor', 'surat_nomor_resmi', row.nomor_surat_resmi || defaultNomor);
+            setField('surat_nama', 'surat_nama_pelapor', row.nama);
+            setField('surat_nik', null, row.nik);
+            setField('surat_tmp_lahir', 'surat_tempat_lahir', row.tempat_lahir || 'Batang');
+            setField('surat_tgl_lahir', 'surat_tanggal_lahir', row.tanggal_lahir);
+            setField('surat_pekerjaan', null, row.pekerjaan || 'Wiraswasta / Karyawan');
+            setField('surat_no_hp', null, row.no_hp);
+            setField('surat_alamat', 'surat_alamat_pemohon', row.alamat_pemohon || 'Kabupaten Batang, Jawa Tengah');
 
-            document.getElementById('surat_atas_nama').value = row.atas_nama_stnk || row.nama || '';
-            document.getElementById('surat_nopol').value = row.nopol || '';
-            document.getElementById('surat_merek').value = row.merek || '';
-            document.getElementById('surat_warna').value = row.warna || 'Hitam';
-            document.getElementById('surat_tahun').value = row.tahun_kendaraan || '2021';
-            document.getElementById('surat_no_rangka').value = row.no_rangka || '';
-            document.getElementById('surat_no_mesin').value = row.no_mesin || '';
-            document.getElementById('surat_polsek').value = row.polsek_pengantar || 'Polsek Batang Kota';
-            document.getElementById('surat_tkp').value = row.tkp_kehilangan || `Wilayah Hukum ${row.polsek_pengantar || 'Polresta Batang'}`;
+            setField('surat_atas_nama', 'surat_atas_nama_stnk', row.atas_nama_stnk || row.nama);
+            setField('surat_nopol', null, row.nopol);
+            setField('surat_merek', null, row.merek);
+            setField('surat_warna', null, row.warna || 'Hitam');
+            setField('surat_tahun', 'surat_tahun_kendaraan', row.tahun_kendaraan || '2021');
+            setField('surat_no_rangka', null, row.no_rangka);
+            setField('surat_no_mesin', null, row.no_mesin);
+            setField('surat_polsek', 'surat_polsek_pengantar', row.polsek_pengantar || 'Polsek Batang Kota');
+            setField('surat_tkp', 'surat_tkp_kehilangan', row.tkp_kehilangan || `Wilayah Hukum ${row.polsek_pengantar || 'Polresta Batang'}`);
 
-            document.getElementById('surat_penyidik').value = row.nama_penyidik || 'SUPRIYANTO, S.H.';
-            document.getElementById('surat_pangkat').value = row.pangkat_penyidik || 'AIPTU';
-            document.getElementById('surat_nrp').value = row.nrp_penyidik || 'NRP 78100523';
+            setField('surat_penyidik', 'surat_nama_penyidik', row.nama_penyidik || 'SUPRIYANTO, S.H.');
+            setField('surat_pangkat', 'surat_pangkat_penyidik', row.pangkat_penyidik || 'AIPTU');
+            setField('surat_nrp', 'surat_nrp_penyidik', row.nrp_penyidik || 'NRP 78100523');
 
-            document.getElementById('suratModal').classList.remove('hidden');
+            const modal = document.getElementById('suratModal');
+            if (modal) modal.classList.remove('hidden');
         }
 
         function closeSuratModal() {
-            document.getElementById('suratModal').classList.add('hidden');
+            const modal = document.getElementById('suratModal');
+            if (modal) modal.classList.add('hidden');
         }
 
         function handleSuratSubmit(e) {
             e.preventDefault();
-            const id = document.getElementById('surat_id').value;
+            const id = document.getElementById('surat_id') ? document.getElementById('surat_id').value : '';
+            if (!id) {
+                showToast('ID permohonan tidak ditemukan.', 'error');
+                return;
+            }
+
+            const getField = (id1, id2) => {
+                const el = document.getElementById(id1) || (id2 ? document.getElementById(id2) : null);
+                return el ? el.value : '';
+            };
+
             const formData = new FormData();
             formData.append('action', 'admin_save_surat');
             formData.append('id', id);
-            formData.append('nomor_surat_resmi', document.getElementById('surat_nomor_resmi').value);
-            formData.append('nama', document.getElementById('surat_nama_pelapor').value);
-            formData.append('nik', document.getElementById('surat_nik').value);
-            formData.append('pekerjaan', document.getElementById('surat_pekerjaan').value);
-            formData.append('tempat_lahir', document.getElementById('surat_tempat_lahir').value);
-            formData.append('tanggal_lahir', document.getElementById('surat_tanggal_lahir').value);
-            formData.append('alamat_pemohon', document.getElementById('surat_alamat').value);
-            formData.append('atas_nama_stnk', document.getElementById('surat_atas_nama').value);
-            formData.append('nopol', document.getElementById('surat_nopol').value);
-            formData.append('merek', document.getElementById('surat_merek').value);
-            formData.append('warna', document.getElementById('surat_warna').value);
-            formData.append('tahun_kendaraan', document.getElementById('surat_tahun').value);
-            formData.append('no_rangka', document.getElementById('surat_no_rangka').value);
-            formData.append('no_mesin', document.getElementById('surat_no_mesin').value);
-            formData.append('polsek_pengantar', document.getElementById('surat_polsek').value);
-            formData.append('tkp_kehilangan', document.getElementById('surat_tkp').value);
-            formData.append('nama_penyidik', document.getElementById('surat_penyidik').value);
-            formData.append('pangkat_penyidik', document.getElementById('surat_pangkat').value);
-            formData.append('nrp_penyidik', document.getElementById('surat_nrp').value);
+            formData.append('nomor_surat_resmi', getField('surat_nomor', 'surat_nomor_resmi'));
+            formData.append('nama', getField('surat_nama', 'surat_nama_pelapor'));
+            formData.append('nik', getField('surat_nik'));
+            formData.append('pekerjaan', getField('surat_pekerjaan'));
+            formData.append('tempat_lahir', getField('surat_tmp_lahir', 'surat_tempat_lahir'));
+            formData.append('tanggal_lahir', getField('surat_tgl_lahir', 'surat_tanggal_lahir'));
+            formData.append('no_hp', getField('surat_no_hp'));
+            formData.append('alamat_pemohon', getField('surat_alamat'));
+            formData.append('atas_nama_stnk', getField('surat_atas_nama'));
+            formData.append('nopol', getField('surat_nopol'));
+            formData.append('merek', getField('surat_merek'));
+            formData.append('warna', getField('surat_warna'));
+            formData.append('tahun_kendaraan', getField('surat_tahun'));
+            formData.append('no_rangka', getField('surat_no_rangka'));
+            formData.append('no_mesin', getField('surat_no_mesin'));
+            formData.append('polsek_pengantar', getField('surat_polsek'));
+            formData.append('tkp_kehilangan', getField('surat_tkp'));
+            formData.append('nama_penyidik', getField('surat_penyidik'));
+            formData.append('pangkat_penyidik', getField('surat_pangkat'));
+            formData.append('nrp_penyidik', getField('surat_nrp'));
 
             fetch('api.php', {
                 method: 'POST',
@@ -1080,7 +1119,7 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
                 if (data.success) {
                     showToast(data.message, 'success');
                     if (window.currentSuratRow) {
-                        window.currentSuratRow.nomor_surat_resmi = document.getElementById('surat_nomor_resmi').value;
+                        window.currentSuratRow.nomor_surat_resmi = getField('surat_nomor', 'surat_nomor_resmi');
                     }
                 } else {
                     showToast(data.message, 'error');
@@ -1090,7 +1129,8 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
         }
 
         function printSuratNow() {
-            const id = document.getElementById('surat_id').value;
+            const idEl = document.getElementById('surat_id');
+            const id = idEl ? idEl.value : (window.currentSuratRow ? window.currentSuratRow.id : 0);
             if (!id) {
                 showToast('Pilih pengajuan terlebih dahulu.', 'error');
                 return;
