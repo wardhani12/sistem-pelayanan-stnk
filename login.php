@@ -7,6 +7,7 @@ require_once __DIR__ . '/koneksi.php';
 
 $error = '';
 $success = '';
+$prefillUser = '';
 
 // Jika sudah login sebagai admin, langsung redirect ke dashboard admin
 if (isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'admin') {
@@ -118,14 +119,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'password' => $hashedPass
                 ]);
                 
-                // Langsung login otomatis setelah daftar
-                $_SESSION['user_role'] = 'masyarakat';
-                $_SESSION['user_id'] = $pdo->lastInsertId();
-                $_SESSION['user_name'] = $name;
-                $_SESSION['user_phone'] = $phone;
-
-                header("Location: {$targetUrl}");
-                exit;
+                // Jangan langsung login otomatis: Wajibkan pemohon untuk masuk/login mandiri dengan akun yang baru dibuat
+                $success = 'Pendaftaran akun berhasil! Silakan masuk menggunakan Nomor WhatsApp/HP dan password yang baru saja Anda buat.';
+                $prefillUser = $phone;
             }
         }
     }
@@ -207,7 +203,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <input type="hidden" name="redirect" value="<?= htmlspecialchars($redirect) ?>">
             <div>
                 <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Username / NIK / No. HP</label>
-                <input type="text" name="login_user" id="login_user" required placeholder="admin atau nomor HP Anda" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-polriBlue">
+                <input type="text" name="login_user" id="login_user" required value="<?= htmlspecialchars($prefillUser) ?>" placeholder="admin atau nomor HP Anda" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-polriBlue">
             </div>
             <div>
                 <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Password</label>
@@ -276,11 +272,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
-        // Auto switch jika ada parameter tab=register di URL
-        const urlParams = new URLSearchParams(window.location.search);
-        if (urlParams.get('tab') === 'register') {
-            switchAuthTab('register');
-        }
+        <?php if (!empty($success)): ?>
+            switchAuthTab('login');
+        <?php else: ?>
+            // Auto switch jika ada parameter tab=register di URL
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('tab') === 'register') {
+                switchAuthTab('register');
+            }
+        <?php endif; ?>
     </script>
 </body>
 </html>
