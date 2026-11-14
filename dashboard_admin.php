@@ -70,7 +70,7 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="icon" type="image/jpeg" href="assets/img/logo.png">
+    <link rel="icon" type="image/png" href="assets/img/logo.png?v=<?= time() ?>">
     <style>body { font-family: 'Inter', sans-serif; }</style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-full flex flex-col antialiased">
@@ -102,7 +102,7 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
             <div class="flex items-center space-x-4">
                 <div class="bg-white/10 p-1.5 rounded-xl border border-polriGold/40 shadow-sm flex items-center justify-center">
-                    <img src="assets/img/logo.png" alt="Logo Polda Jateng Polresta Batang" class="h-12 w-auto object-contain">
+                    <img src="assets/img/logo.png?v=<?= time() ?>" alt="Logo Polda Jateng Polresta Batang" class="h-12 w-auto object-contain">
                 </div>
                 <div>
                     <div class="flex items-center gap-2">

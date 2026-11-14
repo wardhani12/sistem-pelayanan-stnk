@@ -319,7 +319,7 @@ $tglCetak = formatTanggalIndo(date('Y-m-d'));
     <div class="paper">
         <!-- KOP SURAT DINAS -->
         <div class="kop-container">
-            <img src="assets/img/logo.png" alt="Logo Polri" class="kop-logo">
+            <img src="assets/img/logo.png?v=<?= time() ?>" alt="Logo Polri" class="kop-logo">
             <div class="kop-text">
                 <h4>KEPOLISIAN NEGARA REPUBLIK INDONESIA</h4>
                 <h3>DAERAH JAWA TENGAH</h3>

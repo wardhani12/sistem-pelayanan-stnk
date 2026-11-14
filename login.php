@@ -162,7 +162,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <!-- Font Inter & FontAwesome Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="icon" type="image/jpeg" href="assets/img/logo.png">
+    <link rel="icon" type="image/png" href="assets/img/logo.png?v=<?= time() ?>">
     <style>
         body { font-family: 'Inter', sans-serif; }
     </style>
@@ -172,7 +172,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="bg-white rounded-2xl max-w-md w-full p-8 shadow-2xl border border-slate-200 space-y-6 my-8">
         <div class="text-center space-y-2">
             <div class="flex items-center justify-center mx-auto mb-1">
-                <img src="assets/img/logo.png" alt="Logo Polda Jawa Tengah - Polresta Batang" class="h-24 w-auto object-contain drop-shadow-md">
+                <img src="assets/img/logo.png?v=<?= time() ?>" alt="Logo Polda Jawa Tengah - Polresta Batang" class="h-24 w-auto object-contain drop-shadow-md">
             </div>
             <div class="inline-block bg-amber-400 text-slate-950 font-black px-3 py-1 rounded-full text-xs uppercase tracking-wider shadow-sm">
                 SI PELITA 💡
