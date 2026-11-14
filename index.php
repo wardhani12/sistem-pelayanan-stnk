@@ -39,6 +39,30 @@ if ($isLoggedIn && !$isAdmin) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SI PELITA 💡 - Sistem Informasi Pelayanan Kehilangan STNK Satreskrim Polresta Batang</title>
+
+    <!-- SEO & Metadata Dasar -->
+    <meta name="description" content="SI PELITA (Sistem Informasi Pelayanan Kehilangan STNK) - Satreskrim Polresta Batang. Layanan resmi online pendaftaran & verifikasi berkas permohonan surat kehilangan STNK cepat, akuntabel, dan terpadu.">
+    <meta name="keywords" content="SI PELITA, Surat Kehilangan STNK, Satreskrim Polresta Batang, Polres Batang, Lapor Kehilangan STNK, Pelayanan Publik Batang">
+    <meta name="author" content="Satreskrim Polresta Batang">
+
+    <!-- Open Graph / WhatsApp Preview Meta Tags -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://sipelitareksrimpolestabatang.com/">
+    <meta property="og:site_name" content="SI PELITA - Satreskrim Polresta Batang">
+    <meta property="og:title" content="SI PELITA - Sistem Informasi Pelayanan Kehilangan STNK | Satreskrim Polresta Batang">
+    <meta property="og:description" content="SI PELITA (Sistem Informasi Pelayanan Kehilangan STNK) - Layanan resmi kepolisian untuk pendaftaran dan verifikasi surat kehilangan STNK Satreskrim Polresta Batang secara online, cepat, dan terpadu.">
+    <meta property="og:image" content="https://sipelitareksrimpolestabatang.com/assets/img/og-image.jpg">
+    <meta property="og:image:secure_url" content="https://sipelitareksrimpolestabatang.com/assets/img/og-image.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="600">
+    <meta property="og:image:height" content="600">
+    <meta property="og:image:alt" content="Logo Resmi SI PELITA Satreskrim Polresta Batang">
+
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="SI PELITA - Sistem Informasi Pelayanan Kehilangan STNK | Satreskrim Polresta Batang">
+    <meta name="twitter:description" content="SI PELITA - Layanan resmi online permohonan surat kehilangan STNK Satreskrim Polresta Batang.">
+    <meta name="twitter:image" content="https://sipelitareksrimpolestabatang.com/assets/img/og-image.jpg">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
