@@ -320,6 +320,97 @@ switch ($action) {
         echo json_encode(['success' => true, 'message' => 'Data pengajuan berhasil dihapus dari database!']);
         break;
 
+    // ==========================================
+    // 8. Admin: Simpan Data Draft Surat Kehilangan (SKTLK)
+    // ==========================================
+    case 'admin_save_surat':
+        if (!isset($_SESSION['user_role']) || $_SESSION['user_role'] !== 'admin') {
+            echo json_encode(['success' => false, 'message' => 'Akses ditolak! Anda harus login sebagai Admin.']);
+            exit;
+        }
+
+        $id = (int)($_POST['id'] ?? 0);
+        if (!$id) {
+            echo json_encode(['success' => false, 'message' => 'ID pengajuan tidak valid!']);
+            exit;
+        }
+
+        $nomorSurat = clean_input($_POST['nomor_surat_resmi'] ?? '');
+        $nama       = clean_input($_POST['nama'] ?? '');
+        $nik        = clean_input($_POST['nik'] ?? '');
+        $noHp       = clean_input($_POST['no_hp'] ?? '');
+        $alamat     = clean_input($_POST['alamat_pemohon'] ?? '');
+        $pekerjaan  = clean_input($_POST['pekerjaan'] ?? '');
+        $tmpLahir   = clean_input($_POST['tempat_lahir'] ?? '');
+        $tglLahir   = !empty($_POST['tanggal_lahir']) ? $_POST['tanggal_lahir'] : null;
+        $nopol      = strtoupper(clean_input($_POST['nopol'] ?? ''));
+        $merek      = clean_input($_POST['merek'] ?? '');
+        $noRangka   = strtoupper(clean_input($_POST['no_rangka'] ?? ''));
+        $noMesin    = strtoupper(clean_input($_POST['no_mesin'] ?? ''));
+        $warna      = clean_input($_POST['warna'] ?? '');
+        $tahun      = clean_input($_POST['tahun_kendaraan'] ?? '');
+        $atasNama   = clean_input($_POST['atas_nama_stnk'] ?? '');
+        $polsek     = clean_input($_POST['polsek_pengantar'] ?? '');
+        $tkp        = clean_input($_POST['tkp_kehilangan'] ?? '');
+        $penyidik   = clean_input($_POST['nama_penyidik'] ?? 'SUPRIYANTO, S.H.');
+        $pangkat    = clean_input($_POST['pangkat_penyidik'] ?? 'AIPTU');
+        $nrp        = clean_input($_POST['nrp_penyidik'] ?? 'NRP 78100523');
+
+        $stmt = $pdo->prepare("
+            UPDATE `pengajuan` SET
+                `nomor_surat_resmi` = :nomor_surat,
+                `nama` = :nama,
+                `nik` = :nik,
+                `no_hp` = :no_hp,
+                `alamat_pemohon` = :alamat,
+                `pekerjaan` = :pekerjaan,
+                `tempat_lahir` = :tmp_lahir,
+                `tanggal_lahir` = :tgl_lahir,
+                `nopol` = :nopol,
+                `merek` = :merek,
+                `no_rangka` = :no_rangka,
+                `no_mesin` = :no_mesin,
+                `warna` = :warna,
+                `tahun_kendaraan` = :tahun,
+                `atas_nama_stnk` = :atas_nama,
+                `polsek_pengantar` = :polsek,
+                `tkp_kehilangan` = :tkp,
+                `nama_penyidik` = :penyidik,
+                `pangkat_penyidik` = :pangkat,
+                `nrp_penyidik` = :nrp
+            WHERE `id` = :id
+        ");
+
+        $stmt->execute([
+            'nomor_surat' => $nomorSurat,
+            'nama'        => $nama,
+            'nik'         => $nik,
+            'no_hp'       => $noHp,
+            'alamat'      => $alamat,
+            'pekerjaan'   => $pekerjaan,
+            'tmp_lahir'   => $tmpLahir,
+            'tgl_lahir'   => $tglLahir,
+            'nopol'       => $nopol,
+            'merek'       => $merek,
+            'no_rangka'   => $noRangka,
+            'no_mesin'    => $noMesin,
+            'warna'       => $warna,
+            'tahun'       => $tahun,
+            'atas_nama'   => $atasNama,
+            'polsek'      => $polsek,
+            'tkp'         => $tkp,
+            'penyidik'    => $penyidik,
+            'pangkat'     => $pangkat,
+            'nrp'         => $nrp,
+            'id'          => $id
+        ]);
+
+        echo json_encode([
+            'success' => true,
+            'message' => 'Data Surat Kehilangan berhasil disimpan! Anda sekarang dapat langsung mencetak surat resmi ini.'
+        ]);
+        break;
+
     default:
         echo json_encode(['success' => false, 'message' => 'Aksi API tidak valid atau tidak ditentukan.']);
         break;

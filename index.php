@@ -38,7 +38,7 @@ if ($isLoggedIn && !$isAdmin) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistem Pelayanan Surat Kehilangan STNK - Satreskrim Polresta Batang</title>
+    <title>SI PELITA 💡 - Sistem Informasi Pelayanan Kehilangan STNK Satreskrim Polresta Batang</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -107,8 +107,11 @@ if ($isLoggedIn && !$isAdmin) {
                     <img src="assets/img/logo.png" alt="Logo Polda Jateng Polresta Batang" class="h-12 w-auto object-contain">
                 </div>
                 <div>
-                    <h1 class="text-base sm:text-lg font-bold tracking-wide uppercase text-polriGold-light">Satreskrim Polresta Batang</h1>
-                    <p class="text-xs text-slate-300">Sistem Informasi Pelayanan & Penerbitan Surat Kehilangan STNK</p>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-amber-400 text-slate-950 font-black px-2.5 py-0.5 rounded text-[11px] uppercase tracking-wider shadow-sm">SI PELITA 💡</span>
+                        <h1 class="text-base sm:text-lg font-bold tracking-wide uppercase text-polriGold-light">Satreskrim Polresta Batang</h1>
+                    </div>
+                    <p class="text-xs text-slate-300">Sistem Informasi Pelayanan Kehilangan STNK Satreskrim Polresta Batang</p>
                 </div>
             </div>
             <div class="hidden lg:flex items-center space-x-3 text-xs">
@@ -439,12 +442,19 @@ if ($isLoggedIn && !$isAdmin) {
                             <div>
                                 <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Polsek Tempat Laporan Awal <span class="text-red-500">*</span></label>
                                 <select id="sub_polsek" name="sub_polsek" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-polriBlue">
-                                    <option value="Polsek Batang Kota">Polsek Batang Kota</option>
-                                    <option value="Polsek Kandeman">Polsek Kandeman</option>
-                                    <option value="Polsek Subah">Polsek Subah</option>
-                                    <option value="Polsek Gringsing">Polsek Gringsing</option>
-                                    <option value="Polsek Tulis">Polsek Tulis</option>
-                                    <option value="Polsek Limpung">Polsek Limpung</option>
+                                    <option value="Polsek Batang Kota">1. Polsek Batang Kota</option>
+                                    <option value="Polsek Warungasem">2. Polsek Warungasem</option>
+                                    <option value="Polsek Wonotunggal">3. Polsek Wonotunggal</option>
+                                    <option value="Polsek Bandar">4. Polsek Bandar</option>
+                                    <option value="Polsek Blado">5. Polsek Blado</option>
+                                    <option value="Polsek Reban">6. Polsek Reban</option>
+                                    <option value="Polsek Bawang">7. Polsek Bawang</option>
+                                    <option value="Polsek Tersono">8. Polsek Tersono</option>
+                                    <option value="Polsek Limpung">9. Polsek Limpung</option>
+                                    <option value="Polsek Gringsing">10. Polsek Gringsing</option>
+                                    <option value="Polsek Subah">11. Polsek Subah</option>
+                                    <option value="Polsek Tulis">12. Polsek Tulis</option>
+                                    <option value="SPKT Polresta Batang">13. SPKT Polresta Batang</option>
                                 </select>
                             </div>
                         </div>
@@ -587,15 +597,27 @@ if ($isLoggedIn && !$isAdmin) {
                         </div>
 
                         <!-- Kotak Info Jadwal (Jika Status: Diverifikasi) -->
-                        <div id="res-jadwal-box" class="hidden bg-emerald-50 border-l-4 border-emerald-500 p-4 rounded-xl space-y-1">
+                        <div id="res-jadwal-box" class="hidden bg-emerald-50 border-l-4 border-emerald-500 p-4 rounded-xl space-y-2">
                             <div class="flex items-center gap-2 text-emerald-800 font-bold text-xs uppercase">
                                 <i class="fa-solid fa-circle-check text-base"></i>
-                                <span>Surat Telah Siap! Silakan Cek Jadwal Pengambilan</span>
+                                <span>Surat Telah Diverifikasi & Siap Diterbitkan!</span>
                             </div>
                             <p id="res-jadwal-text" class="text-xs text-emerald-900 font-semibold">-</p>
-                            <div class="pt-2">
-                                <button onclick="goToScheduleFromTrack()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-1.5 rounded-lg text-xs transition inline-flex items-center gap-1.5 shadow-sm">
-                                    <i class="fa-solid fa-ticket"></i> Buka Tiket Pengambilan (D)
+                            
+                            <!-- Peringatan Pengambilan Fisik Resmi -->
+                            <div class="bg-amber-100 border border-amber-300 rounded-lg p-3 text-xs text-amber-950 flex items-start gap-2.5">
+                                <i class="fa-solid fa-triangle-exclamation text-amber-700 text-sm mt-0.5"></i>
+                                <div class="leading-relaxed">
+                                    <strong class="text-amber-900 uppercase">Penting: Silahkan Ambil Berkas Fisik Asli di Satreskrim Polres Batang!</strong>
+                                    <p class="text-[11px] text-amber-900 mt-0.5">
+                                        Surat Keterangan Kehilangan resmi berkop dinas, berstempel basah kepolisian, dan bertanda tangan pejabat Satreskrim hanya diterbitkan dan dicetak oleh petugas kami saat Anda hadir di kantor. <strong>Masyarakat tidak dapat mencetak dokumen resmi sendiri</strong> secara online demi mencegah pemalsuan surat kedinasan.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="pt-1">
+                                <button onclick="goToScheduleFromTrack()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg text-xs transition inline-flex items-center gap-1.5 shadow-sm">
+                                    <i class="fa-solid fa-ticket"></i> Buka Tiket Antrian Pengambilan
                                 </button>
                             </div>
                         </div>
@@ -669,7 +691,21 @@ if ($isLoggedIn && !$isAdmin) {
                             <i class="fa-solid fa-circle-check text-3xl text-emerald-600"></i>
                             <div>
                                 <h4 class="font-bold text-base">Notifikasi: Berkas Anda Telah Diverifikasi Satreskrim!</h4>
-                                <p class="text-xs text-slate-600">Silakan ambil surat kehilangan STNK asli di Satreskrim Polresta Batang sesuai jadwal resmi berikut.</p>
+                                <p class="text-xs text-slate-600">Silakan ambil surat kehilangan STNK fisik asli di Satreskrim Polresta Batang sesuai jadwal resmi berikut.</p>
+                            </div>
+                        </div>
+
+                        <!-- Banner Peringatan Ambil Berkas Fisik Asli -->
+                        <div class="bg-amber-50 border-2 border-amber-300 rounded-xl p-4 text-xs text-amber-950 flex items-start gap-3 shadow-sm">
+                            <i class="fa-solid fa-triangle-exclamation text-amber-600 text-lg mt-0.5"></i>
+                            <div>
+                                <h5 class="font-bold text-amber-900 text-xs uppercase tracking-wide">Pemberitahuan Resmi Satreskrim Polresta Batang:</h5>
+                                <p class="text-[11px] leading-relaxed text-amber-900 mt-1">
+                                    <strong>Silahkan ambil berkas fisik asli di Satreskrim Polres Batang.</strong> Surat Tanda Lapor Kehilangan (SKTLK) resmi berkop dinas dengan tanda tangan basah dan cap stempel kepolisian hanya dapat dicetak oleh Petugas Satreskrim pada saat pemohon hadir di kantor.
+                                </p>
+                                <p class="text-[11px] text-amber-800 italic mt-0.5">
+                                    *Catatan: Tiket dengan kode QR di bawah ini adalah <strong>Bukti Antrian & Verifikasi</strong>, bukan pengganti surat kehilangan sah Samsat. Mohon tidak mencetak surat dinas sendiri.
+                                </p>
                             </div>
                         </div>
 
@@ -985,7 +1021,7 @@ if ($isLoggedIn && !$isAdmin) {
                     const code = res.data.nomor_verifikasi;
                     showModal(
                         'Permohonan Berhasil Terkirim!',
-                        `Permohonan Anda telah resmi terdaftar di Sistem Pelayanan Satreskrim Polresta Batang.<br><br>Nomor Verifikasi Anda:<br><strong class="text-polriBlue text-base font-mono bg-blue-50 px-3 py-1 rounded-lg border border-blue-200">${code}</strong><br><br>Simpan nomor verifikasi ini untuk memantau status pemeriksaan berkas.`
+                        `Permohonan Anda telah resmi terdaftar di Sistem Pelayanan Satreskrim Polresta Batang.<br><br>Nomor Verifikasi Anda:<br><strong class="text-polriBlue text-base font-mono bg-blue-50 px-3 py-1 rounded-lg border border-blue-200">${code}</strong><br><br><div class="bg-amber-50 border border-amber-300 rounded-lg p-2.5 text-xs text-amber-900 text-left font-semibold"><i class="fa-solid fa-circle-exclamation text-amber-600 mr-1"></i> <strong>Silahkan ambil berkas fisik asli di Satreskrim Polres Batang</strong> setelah berkas diverifikasi.<br><span class="font-normal text-[11px] text-amber-800">Surat kehilangan resmi berkop dinas dan stempel basah akan langsung dicetak oleh petugas Satreskrim saat Anda hadir. Masyarakat tidak dapat mencetak dokumen dinas sendiri secara online demi mencegah pemalsuan surat.</span></div>`
                     );
 
                     document.getElementById('submissionForm').reset();

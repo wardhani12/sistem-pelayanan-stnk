@@ -136,7 +136,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login & Registrasi - Satreskrim Polresta Batang</title>
+    <title>SI PELITA 💡 - Login & Registrasi Pelayanan Satreskrim Polresta Batang</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -174,8 +174,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="flex items-center justify-center mx-auto mb-1">
                 <img src="assets/img/logo.png" alt="Logo Polda Jawa Tengah - Polresta Batang" class="h-24 w-auto object-contain drop-shadow-md">
             </div>
-            <h2 class="text-xl font-extrabold text-polriBlue uppercase tracking-wide">Satreskrim Polresta Batang</h2>
-            <p class="text-xs text-slate-500">Sistem Pelayanan Penerbitan Surat Kehilangan STNK</p>
+            <div class="inline-block bg-amber-400 text-slate-950 font-black px-3 py-1 rounded-full text-xs uppercase tracking-wider shadow-sm">
+                SI PELITA 💡
+            </div>
+            <h2 class="text-lg font-extrabold text-polriBlue uppercase tracking-wide">Satreskrim Polresta Batang</h2>
+            <p class="text-xs text-slate-500">Sistem Informasi Pelayanan Kehilangan STNK Satreskrim Polresta Batang</p>
         </div>
 
         <?php if (!empty($error)): ?>

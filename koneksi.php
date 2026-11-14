@@ -40,7 +40,21 @@ try {
             'check_polsek' => "ALTER TABLE `pengajuan` ADD COLUMN `check_polsek` TINYINT(1) NOT NULL DEFAULT 0 AFTER `file_ktp`",
             'check_radio'  => "ALTER TABLE `pengajuan` ADD COLUMN `check_radio` TINYINT(1) NOT NULL DEFAULT 0 AFTER `check_polsek`",
             'check_bpkb'   => "ALTER TABLE `pengajuan` ADD COLUMN `check_bpkb` TINYINT(1) NOT NULL DEFAULT 0 AFTER `check_radio`",
-            'check_ktp'    => "ALTER TABLE `pengajuan` ADD COLUMN `check_ktp` TINYINT(1) NOT NULL DEFAULT 0 AFTER `check_bpkb`"
+            'check_ktp'    => "ALTER TABLE `pengajuan` ADD COLUMN `check_ktp` TINYINT(1) NOT NULL DEFAULT 0 AFTER `check_bpkb`",
+            'nomor_surat_resmi' => "ALTER TABLE `pengajuan` ADD COLUMN `nomor_surat_resmi` VARCHAR(100) NULL AFTER `nomor_tiket`",
+            'no_rangka'         => "ALTER TABLE `pengajuan` ADD COLUMN `no_rangka` VARCHAR(100) NULL AFTER `nomor_surat_resmi`",
+            'no_mesin'          => "ALTER TABLE `pengajuan` ADD COLUMN `no_mesin` VARCHAR(100) NULL AFTER `no_rangka`",
+            'warna'             => "ALTER TABLE `pengajuan` ADD COLUMN `warna` VARCHAR(50) NULL AFTER `no_mesin`",
+            'tahun_kendaraan'   => "ALTER TABLE `pengajuan` ADD COLUMN `tahun_kendaraan` VARCHAR(10) NULL AFTER `warna`",
+            'atas_nama_stnk'    => "ALTER TABLE `pengajuan` ADD COLUMN `atas_nama_stnk` VARCHAR(100) NULL AFTER `tahun_kendaraan`",
+            'alamat_pemohon'    => "ALTER TABLE `pengajuan` ADD COLUMN `alamat_pemohon` TEXT NULL AFTER `atas_nama_stnk`",
+            'pekerjaan'         => "ALTER TABLE `pengajuan` ADD COLUMN `pekerjaan` VARCHAR(100) NULL AFTER `alamat_pemohon`",
+            'tempat_lahir'      => "ALTER TABLE `pengajuan` ADD COLUMN `tempat_lahir` VARCHAR(100) NULL AFTER `pekerjaan`",
+            'tanggal_lahir'     => "ALTER TABLE `pengajuan` ADD COLUMN `tanggal_lahir` DATE NULL AFTER `tempat_lahir`",
+            'tkp_kehilangan'    => "ALTER TABLE `pengajuan` ADD COLUMN `tkp_kehilangan` VARCHAR(255) NULL AFTER `tanggal_lahir`",
+            'nama_penyidik'     => "ALTER TABLE `pengajuan` ADD COLUMN `nama_penyidik` VARCHAR(100) NULL DEFAULT 'SUPRIYANTO, S.H.' AFTER `tkp_kehilangan`",
+            'pangkat_penyidik'  => "ALTER TABLE `pengajuan` ADD COLUMN `pangkat_penyidik` VARCHAR(100) NULL DEFAULT 'AIPTU' AFTER `nama_penyidik`",
+            'nrp_penyidik'      => "ALTER TABLE `pengajuan` ADD COLUMN `nrp_penyidik` VARCHAR(50) NULL DEFAULT 'NRP 78100523' AFTER `pangkat_penyidik`"
         ];
         foreach ($newCols as $colName => $sqlAlter) {
             if (!in_array($colName, $cols)) {

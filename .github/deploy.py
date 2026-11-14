@@ -99,3 +99,4 @@ print("\n📦 Mengunggah seluruh file proyek ke cPanel...")
 upload_directory('.')
 ftp_client.quit()
 print("\n🎉 SELAMAT! Seluruh file website berhasil dideploy ke cPanel!")
+

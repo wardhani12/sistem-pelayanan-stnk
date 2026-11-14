@@ -105,8 +105,11 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
                     <img src="assets/img/logo.png" alt="Logo Polda Jateng Polresta Batang" class="h-12 w-auto object-contain">
                 </div>
                 <div>
-                    <h1 class="text-base sm:text-lg font-bold tracking-wide uppercase text-polriGold-light">Satreskrim Polresta Batang</h1>
-                    <p class="text-xs text-slate-300">Panel Manajemen Penerbitan Surat Kehilangan STNK</p>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-amber-400 text-slate-950 font-black px-2.5 py-0.5 rounded text-[11px] uppercase tracking-wider shadow-sm">SI PELITA 💡</span>
+                        <h1 class="text-base sm:text-lg font-bold tracking-wide uppercase text-polriGold-light">Satreskrim Polresta Batang</h1>
+                    </div>
+                    <p class="text-xs text-slate-300">Sistem Informasi Pelayanan Kehilangan STNK Satreskrim Polresta Batang</p>
                 </div>
             </div>
             <div class="hidden lg:flex items-center space-x-3 text-xs">
@@ -322,6 +325,13 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
                                                 onclick='openStatusModal(<?= json_encode($row, JSON_HEX_APOS | JSON_HEX_QUOT) ?>)' 
                                                 class="w-full sm:w-auto bg-polriBlue hover:bg-polriBlue-dark text-white px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition flex items-center justify-center gap-1 shadow-sm">
                                                 <i class="fa-solid fa-clipboard-check"></i> Verifikasi / Jadwal
+                                            </button>
+
+                                            <!-- Tombol Form & Cetak Surat Kehilangan Resmi Satreskrim -->
+                                            <button type="button" 
+                                                onclick='openSuratModal(<?= json_encode($row, JSON_HEX_APOS | JSON_HEX_QUOT) ?>)' 
+                                                class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 shadow-sm" title="Buka form & cetak Surat Kehilangan resmi">
+                                                <i class="fa-solid fa-print"></i> Cetak Surat
                                             </button>
 
                                             <!-- Tombol Edit Data Pengajuan -->
@@ -585,14 +595,21 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Polsek Laporan Awal</label>
+                        <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Polsek Laporan Awal (12 Polsek + 1 SPKT)</label>
                         <select id="edit_polsek" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-polriBlue">
-                            <option value="Polsek Batang Kota">Polsek Batang Kota</option>
-                            <option value="Polsek Kandeman">Polsek Kandeman</option>
-                            <option value="Polsek Subah">Polsek Subah</option>
-                            <option value="Polsek Gringsing">Polsek Gringsing</option>
-                            <option value="Polsek Tulis">Polsek Tulis</option>
-                            <option value="Polsek Limpung">Polsek Limpung</option>
+                            <option value="Polsek Batang Kota">1. Polsek Batang Kota</option>
+                            <option value="Polsek Warungasem">2. Polsek Warungasem</option>
+                            <option value="Polsek Wonotunggal">3. Polsek Wonotunggal</option>
+                            <option value="Polsek Bandar">4. Polsek Bandar</option>
+                            <option value="Polsek Blado">5. Polsek Blado</option>
+                            <option value="Polsek Reban">6. Polsek Reban</option>
+                            <option value="Polsek Bawang">7. Polsek Bawang</option>
+                            <option value="Polsek Tersono">8. Polsek Tersono</option>
+                            <option value="Polsek Limpung">9. Polsek Limpung</option>
+                            <option value="Polsek Gringsing">10. Polsek Gringsing</option>
+                            <option value="Polsek Subah">11. Polsek Subah</option>
+                            <option value="Polsek Tulis">12. Polsek Tulis</option>
+                            <option value="SPKT Polresta Batang">13. SPKT Polresta Batang</option>
                         </select>
                     </div>
                 </div>
@@ -604,6 +621,177 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
                     </button>
                     <button type="submit" class="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1 shadow">
                         <i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- MODAL 3: FORM DRAFT & CETAK SURAT KEHILANGAN RESMI (SKTLK) -->
+    <!-- ======================================================== -->
+    <div id="suratModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden overflow-y-auto p-3 sm:p-6 flex items-center justify-center">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[94vh] flex flex-col shadow-2xl border border-slate-200 my-auto overflow-hidden">
+            <!-- Header Modal -->
+            <div class="flex items-center justify-between p-5 pb-3 border-b border-slate-200 bg-white flex-shrink-0">
+                <div class="flex items-center gap-2">
+                    <div class="bg-indigo-600 text-white p-2 rounded-lg text-sm shadow">
+                        <i class="fa-solid fa-file-invoice"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-polriBlue">Draft Surat Keterangan Tanda Lapor Kehilangan (SKTLK)</h3>
+                        <p class="text-[11px] text-slate-500">Edit rincian berkas sebelum dicetak resmi saat masyarakat datang</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeSuratModal()" class="text-slate-400 hover:text-slate-600 text-lg p-1">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Body Modal (Scrollable) -->
+            <form id="suratForm" onsubmit="handleSuratSubmit(event)" class="flex flex-col flex-grow overflow-hidden">
+                <div class="p-5 overflow-y-auto space-y-4 flex-grow text-xs">
+                    <input type="hidden" id="surat_id">
+
+                    <!-- Nomor Surat & Info Header -->
+                    <div class="bg-indigo-50 border border-indigo-200 p-3 rounded-xl space-y-2">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                            <span class="font-bold text-indigo-900 uppercase flex items-center gap-1.5">
+                                <i class="fa-solid fa-stamp text-indigo-700"></i> Nomor Surat Resmi Kepolisian:
+                            </span>
+                            <span id="surat_verif_badge" class="font-mono bg-white px-2.5 py-0.5 rounded border border-indigo-200 text-polriBlue font-extrabold text-[11px]">-</span>
+                        </div>
+                        <input type="text" id="surat_nomor" required placeholder="Contoh: SKTLK / 012 / XI / 2026 / Reskrim" class="w-full bg-white border border-indigo-300 rounded-lg px-3 py-2 text-xs font-mono font-bold text-slate-800 focus:outline-none focus:border-indigo-600">
+                    </div>
+
+                    <!-- 1. IDENTITAS PELAPOR -->
+                    <div class="space-y-3">
+                        <h4 class="font-bold text-slate-700 uppercase border-b pb-1 text-[11px] flex items-center gap-1.5">
+                            <i class="fa-solid fa-user-tag text-polriBlue"></i> 1. Identitas Pelapor (Masyarakat)
+                        </h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Nama Lengkap Sesuai KTP</label>
+                                <input type="text" id="surat_nama" required class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue font-semibold">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">NIK (KTP)</label>
+                                <input type="text" id="surat_nik" required class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue font-mono">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Tempat Lahir</label>
+                                <input type="text" id="surat_tmp_lahir" placeholder="Contoh: Batang" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Tanggal Lahir</label>
+                                <input type="date" id="surat_tgl_lahir" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Pekerjaan</label>
+                                <input type="text" id="surat_pekerjaan" placeholder="Contoh: Karyawan Swasta / Wiraswasta" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">No. WhatsApp / HP</label>
+                                <input type="text" id="surat_no_hp" required class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue font-mono">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block font-semibold text-slate-600 mb-1">Alamat Lengkap Sesuai KTP</label>
+                                <textarea id="surat_alamat" rows="2" placeholder="Contoh: RT 02 RW 04 Ds. Proyonanggan, Kec. Batang, Kab. Batang" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. IDENTITAS KENDARAAN (STNK HILANG) -->
+                    <div class="space-y-3 pt-2">
+                        <h4 class="font-bold text-slate-700 uppercase border-b pb-1 text-[11px] flex items-center gap-1.5">
+                            <i class="fa-solid fa-motorcycle text-polriBlue"></i> 2. Identitas Kendaraan Bermotor (STNK Hilang)
+                        </h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Nomor Polisi (Nopol)</label>
+                                <input type="text" id="surat_nopol" required class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono font-bold uppercase focus:outline-none focus:border-polriBlue">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Atas Nama Pemilik di STNK</label>
+                                <input type="text" id="surat_atas_nama" placeholder="Nama pemilik di STNK" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold focus:outline-none focus:border-polriBlue">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Merek & Tipe Kendaraan</label>
+                                <input type="text" id="surat_merek" required class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Tahun Pembuatan</label>
+                                <input type="text" id="surat_tahun" placeholder="Contoh: 2021" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Warna Kendaraan</label>
+                                <input type="text" id="surat_warna" placeholder="Contoh: Hitam / Merah" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue uppercase">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Nomor Rangka</label>
+                                <input type="text" id="surat_no_rangka" placeholder="Sesuai BPKB" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono uppercase focus:outline-none focus:border-polriBlue">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Nomor Mesin</label>
+                                <input type="text" id="surat_no_mesin" placeholder="Sesuai BPKB" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono uppercase focus:outline-none focus:border-polriBlue">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Polsek Laporan Awal</label>
+                                <select id="surat_polsek" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue">
+                                    <option value="Polsek Batang Kota">1. Polsek Batang Kota</option>
+                                    <option value="Polsek Warungasem">2. Polsek Warungasem</option>
+                                    <option value="Polsek Wonotunggal">3. Polsek Wonotunggal</option>
+                                    <option value="Polsek Bandar">4. Polsek Bandar</option>
+                                    <option value="Polsek Blado">5. Polsek Blado</option>
+                                    <option value="Polsek Reban">6. Polsek Reban</option>
+                                    <option value="Polsek Bawang">7. Polsek Bawang</option>
+                                    <option value="Polsek Tersono">8. Polsek Tersono</option>
+                                    <option value="Polsek Limpung">9. Polsek Limpung</option>
+                                    <option value="Polsek Gringsing">10. Polsek Gringsing</option>
+                                    <option value="Polsek Subah">11. Polsek Subah</option>
+                                    <option value="Polsek Tulis">12. Polsek Tulis</option>
+                                    <option value="SPKT Polresta Batang">13. SPKT Polresta Batang</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block font-semibold text-slate-600 mb-1">TKP / Tempat Perkiraan Kehilangan</label>
+                                <input type="text" id="surat_tkp" placeholder="Contoh: Jl. Jenderal Sudirman Batang atau wilayah Polsek terkait" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. PEJABAT PENANDATANGAN RESKRIM -->
+                    <div class="space-y-3 pt-2">
+                        <h4 class="font-bold text-slate-700 uppercase border-b pb-1 text-[11px] flex items-center gap-1.5">
+                            <i class="fa-solid fa-signature text-polriBlue"></i> 3. Pejabat / Penyidik Penandatangan
+                        </h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Nama Penyidik</label>
+                                <input type="text" id="surat_penyidik" value="SUPRIYANTO, S.H." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold focus:outline-none focus:border-polriBlue">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Pangkat</label>
+                                <input type="text" id="surat_pangkat" value="AIPTU" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">NRP</label>
+                                <input type="text" id="surat_nrp" value="NRP 78100523" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono focus:outline-none focus:border-polriBlue">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Modal -->
+                <div class="flex flex-wrap gap-2 p-4 sm:p-5 pt-3 border-t border-slate-200 bg-slate-50 flex-shrink-0">
+                    <button type="button" onclick="closeSuratModal()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-2.5 rounded-xl text-xs transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="flex-1 bg-polriBlue hover:bg-polriBlue-dark text-white font-bold py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow">
+                        <i class="fa-solid fa-floppy-disk"></i> Simpan Data Surat
+                    </button>
+                    <button type="button" onclick="printSuratNow()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow">
+                        <i class="fa-solid fa-print"></i> Cetak Surat (Print A4)
                     </button>
                 </div>
             </form>
@@ -814,6 +1002,100 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
                 }
             })
             .catch(() => showToast('Gagal menghapus data.', 'error'));
+        }
+
+        // Buka Modal Form & Editor Surat Kehilangan Resmi Satreskrim
+        function openSuratModal(row) {
+            window.currentSuratRow = row;
+            document.getElementById('surat_id').value = row.id;
+
+            // Generate nomor surat dinas otomatis jika belum diset
+            const dateObj = new Date();
+            const romawi = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+            const blnRomawi = romawi[dateObj.getMonth()];
+            const tahunNow = dateObj.getFullYear();
+            const defaultNomor = `SKTLK / ${String(row.id).padStart(3, '0')} / ${blnRomawi} / ${tahunNow} / Reskrim`;
+
+            document.getElementById('surat_nomor_resmi').value = row.nomor_surat_resmi || defaultNomor;
+            document.getElementById('surat_nama_pelapor').value = row.nama || '';
+            document.getElementById('surat_nik').value = row.nik || '';
+            document.getElementById('surat_pekerjaan').value = row.pekerjaan || 'Wiraswasta / Karyawan';
+            document.getElementById('surat_tempat_lahir').value = row.tempat_lahir || 'Batang';
+            document.getElementById('surat_tanggal_lahir').value = row.tanggal_lahir || '';
+            document.getElementById('surat_alamat').value = row.alamat_pemohon || 'Kabupaten Batang, Jawa Tengah';
+
+            document.getElementById('surat_atas_nama').value = row.atas_nama_stnk || row.nama || '';
+            document.getElementById('surat_nopol').value = row.nopol || '';
+            document.getElementById('surat_merek').value = row.merek || '';
+            document.getElementById('surat_warna').value = row.warna || 'Hitam';
+            document.getElementById('surat_tahun').value = row.tahun_kendaraan || '2021';
+            document.getElementById('surat_no_rangka').value = row.no_rangka || '';
+            document.getElementById('surat_no_mesin').value = row.no_mesin || '';
+            document.getElementById('surat_polsek').value = row.polsek_pengantar || 'Polsek Batang Kota';
+            document.getElementById('surat_tkp').value = row.tkp_kehilangan || `Wilayah Hukum ${row.polsek_pengantar || 'Polresta Batang'}`;
+
+            document.getElementById('surat_penyidik').value = row.nama_penyidik || 'SUPRIYANTO, S.H.';
+            document.getElementById('surat_pangkat').value = row.pangkat_penyidik || 'AIPTU';
+            document.getElementById('surat_nrp').value = row.nrp_penyidik || 'NRP 78100523';
+
+            document.getElementById('suratModal').classList.remove('hidden');
+        }
+
+        function closeSuratModal() {
+            document.getElementById('suratModal').classList.add('hidden');
+        }
+
+        function handleSuratSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('surat_id').value;
+            const formData = new FormData();
+            formData.append('action', 'admin_save_surat');
+            formData.append('id', id);
+            formData.append('nomor_surat_resmi', document.getElementById('surat_nomor_resmi').value);
+            formData.append('nama', document.getElementById('surat_nama_pelapor').value);
+            formData.append('nik', document.getElementById('surat_nik').value);
+            formData.append('pekerjaan', document.getElementById('surat_pekerjaan').value);
+            formData.append('tempat_lahir', document.getElementById('surat_tempat_lahir').value);
+            formData.append('tanggal_lahir', document.getElementById('surat_tanggal_lahir').value);
+            formData.append('alamat_pemohon', document.getElementById('surat_alamat').value);
+            formData.append('atas_nama_stnk', document.getElementById('surat_atas_nama').value);
+            formData.append('nopol', document.getElementById('surat_nopol').value);
+            formData.append('merek', document.getElementById('surat_merek').value);
+            formData.append('warna', document.getElementById('surat_warna').value);
+            formData.append('tahun_kendaraan', document.getElementById('surat_tahun').value);
+            formData.append('no_rangka', document.getElementById('surat_no_rangka').value);
+            formData.append('no_mesin', document.getElementById('surat_no_mesin').value);
+            formData.append('polsek_pengantar', document.getElementById('surat_polsek').value);
+            formData.append('tkp_kehilangan', document.getElementById('surat_tkp').value);
+            formData.append('nama_penyidik', document.getElementById('surat_penyidik').value);
+            formData.append('pangkat_penyidik', document.getElementById('surat_pangkat').value);
+            formData.append('nrp_penyidik', document.getElementById('surat_nrp').value);
+
+            fetch('api.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showToast(data.message, 'success');
+                    if (window.currentSuratRow) {
+                        window.currentSuratRow.nomor_surat_resmi = document.getElementById('surat_nomor_resmi').value;
+                    }
+                } else {
+                    showToast(data.message, 'error');
+                }
+            })
+            .catch(() => showToast('Gagal menyimpan data surat ke server.', 'error'));
+        }
+
+        function printSuratNow() {
+            const id = document.getElementById('surat_id').value;
+            if (!id) {
+                showToast('Pilih pengajuan terlebih dahulu.', 'error');
+                return;
+            }
+            window.open(`cetak_surat.php?id=${id}`, '_blank');
         }
 
         // Toast Helper
