@@ -145,13 +145,6 @@ try {
         PDO::ATTR_EMULATE_PREPARES   => true,
     ];
     $pdo = new PDO($dsn, $db_user, $db_pass, $options);
-
-    // Auto-check & migrasi aman tabel pengajuan
-    try {
-        runSafeSchemaMigration($pdo);
-    } catch (Exception $ex) {
-        // Abaikan jika tabel belum dibuat
-    }
 } catch (PDOException $e) {
     die("<div style='font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 20px; border: 1px solid #f87171; background: #fef2f2; border-radius: 10px; color: #991b1b;'>
         <h3 style='margin-top:0;'>⚠️ Gagal Terhubung ke Database MySQL</h3>

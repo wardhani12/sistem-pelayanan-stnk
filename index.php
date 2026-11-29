@@ -72,6 +72,11 @@ if ($isLoggedIn && !$isAdmin) {
     <meta name="twitter:title" content="SI PELITA - Sistem Informasi Pelayanan Kehilangan STNK | Satreskrim Polresta Batang">
     <meta name="twitter:description" content="SI PELITA - Layanan resmi online permohonan surat kehilangan STNK Satreskrim Polresta Batang.">
     <meta name="twitter:image" content="https://sipelitareksrimpolestabatang.com/assets/img/og-image.jpg">
+    <!-- Preconnect CDN untuk mempercepat handshake koneksi -->
+    <link rel="preconnect" href="https://cdn.tailwindcss.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -95,10 +100,10 @@ if ($isLoggedIn && !$isAdmin) {
         }
     </script>
     <!-- Font Inter & FontAwesome Icons -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <link rel="icon" type="image/png" href="assets/img/logo.png?v=<?= time() ?>">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+    <link rel="icon" type="image/png" href="assets/img/logo.png?v=202611">
     <style>
         body { font-family: 'Inter', sans-serif; }
     </style>
@@ -137,7 +142,7 @@ if ($isLoggedIn && !$isAdmin) {
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
             <div class="flex items-center space-x-4">
                 <div class="bg-white/10 p-1.5 rounded-xl border border-polriGold/40 shadow-sm flex items-center justify-center">
-                    <img src="assets/img/logo.png?v=<?= time() ?>" alt="Logo Polda Jateng Polresta Batang" class="h-12 w-auto object-contain">
+                    <img src="assets/img/logo.png?v=202611" alt="Logo Polda Jateng Polresta Batang" class="h-12 w-auto object-contain">
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
@@ -1134,7 +1139,7 @@ if ($isLoggedIn && !$isAdmin) {
                     <!-- Frame QR Code Resmi SI PELITA -->
                     <div class="bg-gradient-to-b from-slate-50 to-blue-50/50 border-2 border-dashed border-polriBlue/30 p-5 sm:p-6 rounded-3xl flex flex-col items-center justify-center space-y-4 shadow-inner">
                         <div id="portal-qrcode" class="flex items-center justify-center">
-                            <img src="assets/img/qr-portal.jpg?v=<?= time() ?>" alt="QR Code Portal Resmi SI PELITA Satreskrim Polresta Batang" class="w-full max-w-[300px] sm:max-w-[340px] h-auto rounded-2xl shadow-xl">
+                            <img src="assets/img/qr-portal.jpg?v=202611" loading="lazy" decoding="async" alt="QR Code Portal Resmi SI PELITA Satreskrim Polresta Batang" class="w-full max-w-[300px] sm:max-w-[340px] h-auto rounded-2xl shadow-xl">
                         </div>
 
                         <div class="space-y-1 text-center">

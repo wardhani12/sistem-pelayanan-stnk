@@ -6,16 +6,26 @@
 require_once __DIR__ . '/koneksi.php';
 requireAdminLogin();
 
-// Ambil Statistik dari Database
-$totalPengajuan = $pdo->query("SELECT COUNT(*) FROM `pengajuan`")->fetchColumn();
-$totalPending   = $pdo->query("SELECT COUNT(*) FROM `pengajuan` WHERE status_verifikasi = 'Menunggu Verifikasi'")->fetchColumn();
-$totalDone      = $pdo->query("SELECT COUNT(*) FROM `pengajuan` WHERE status_verifikasi IN ('Diverifikasi/Selesai', 'Terverifikasi / Siap BAP', 'Selesai')")->fetchColumn();
-$totalPerbaikan = $pdo->query("SELECT COUNT(*) FROM `pengajuan` WHERE status_verifikasi = 'Perlu Perbaikan'")->fetchColumn();
+// Ambil seluruh statistik dalam 1 query agregasi tunggal (jauh lebih ringan di hosting)
+$statsRow = $pdo->query("
+    SELECT
+        COUNT(*) AS total_pengajuan,
+        SUM(CASE WHEN status_verifikasi = 'Menunggu Verifikasi' THEN 1 ELSE 0 END) AS total_pending,
+        SUM(CASE WHEN status_verifikasi IN ('Diverifikasi/Selesai', 'Terverifikasi / Siap BAP', 'Selesai') THEN 1 ELSE 0 END) AS total_done,
+        SUM(CASE WHEN status_verifikasi = 'Perlu Perbaikan' THEN 1 ELSE 0 END) AS total_perbaikan,
+        SUM(CASE WHEN jenis_layanan = 'STNK' OR jenis_layanan IS NULL THEN 1 ELSE 0 END) AS total_stnk,
+        SUM(CASE WHEN jenis_layanan = 'BPKB' THEN 1 ELSE 0 END) AS total_bpkb,
+        SUM(CASE WHEN jenis_layanan = 'SERTIFIKAT_TANAH' THEN 1 ELSE 0 END) AS total_tanah
+    FROM `pengajuan`
+")->fetch();
 
-// Statistik per jenis layanan
-$totalSTNK  = $pdo->query("SELECT COUNT(*) FROM `pengajuan` WHERE jenis_layanan = 'STNK' OR jenis_layanan IS NULL")->fetchColumn();
-$totalBPKB  = $pdo->query("SELECT COUNT(*) FROM `pengajuan` WHERE jenis_layanan = 'BPKB'")->fetchColumn();
-$totalTanah = $pdo->query("SELECT COUNT(*) FROM `pengajuan` WHERE jenis_layanan = 'SERTIFIKAT_TANAH'")->fetchColumn();
+$totalPengajuan = (int)($statsRow['total_pengajuan'] ?? 0);
+$totalPending   = (int)($statsRow['total_pending'] ?? 0);
+$totalDone      = (int)($statsRow['total_done'] ?? 0);
+$totalPerbaikan = (int)($statsRow['total_perbaikan'] ?? 0);
+$totalSTNK      = (int)($statsRow['total_stnk'] ?? 0);
+$totalBPKB      = (int)($statsRow['total_bpkb'] ?? 0);
+$totalTanah     = (int)($statsRow['total_tanah'] ?? 0);
 
 // Filter & Pencarian
 $filterStatus  = clean_input($_GET['status'] ?? '');
@@ -98,9 +108,13 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
             }
         }
     </script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://cdn.tailwindcss.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="icon" type="image/png" href="assets/img/logo.png?v=<?= time() ?>">
+    <link rel="icon" type="image/png" href="assets/img/logo.png?v=202611">
     <style>body { font-family: 'Inter', sans-serif; }</style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-full flex flex-col antialiased">
@@ -132,7 +146,7 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
             <div class="flex items-center space-x-4">
                 <div class="bg-white/10 p-1.5 rounded-xl border border-polriGold/40 shadow-sm flex items-center justify-center">
-                    <img src="assets/img/logo.png?v=<?= time() ?>" alt="Logo Polda Jateng Polresta Batang" class="h-12 w-auto object-contain">
+                    <img src="assets/img/logo.png?v=202611" alt="Logo Polda Jateng Polresta Batang" class="h-12 w-auto object-contain">
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
