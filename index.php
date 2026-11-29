@@ -1130,12 +1130,12 @@ if ($isLoggedIn && !$isAdmin) {
                         <p class="text-xs sm:text-sm text-slate-500 mt-1">Pindai kode QR resmi di bawah ini menggunakan kamera HP untuk langsung membuka Sistem Pelayanan Satreskrim Polresta Batang.</p>
                     </div>
 
-                    <!-- Frame QR Code Asli -->
-                    <div class="bg-gradient-to-b from-slate-50 to-blue-50/50 border-2 border-dashed border-polriBlue/30 p-8 rounded-3xl flex flex-col items-center justify-center space-y-4 shadow-inner">
-                        <div class="bg-white p-4 rounded-2xl shadow-xl border-4 border-polriGold flex flex-col items-center justify-center">
-                            <div id="portal-qrcode" class="flex items-center justify-center"></div>
+                    <!-- Frame QR Code Resmi SI PELITA -->
+                    <div class="bg-gradient-to-b from-slate-50 to-blue-50/50 border-2 border-dashed border-polriBlue/30 p-5 sm:p-6 rounded-3xl flex flex-col items-center justify-center space-y-4 shadow-inner">
+                        <div id="portal-qrcode" class="flex items-center justify-center">
+                            <img src="assets/img/qr-portal.jpg?v=<?= time() ?>" alt="QR Code Portal Resmi SI PELITA Satreskrim Polresta Batang" class="w-full max-w-[300px] sm:max-w-[340px] h-auto rounded-2xl shadow-xl">
                         </div>
-                        
+
                         <div class="space-y-1 text-center">
                             <span id="portal-domain-badge" class="text-xs font-mono font-extrabold text-polriBlue bg-white px-4 py-1.5 rounded-full border border-blue-200 shadow-sm inline-block uppercase tracking-wider">
                                 SIPELITAREKSRIMPOLESTABATANG.COM
@@ -1931,18 +1931,12 @@ if ($isLoggedIn && !$isAdmin) {
             });
         }
 
-        // Generator Dynamic Portal QR Code
+        // Portal QR Code Resmi (Menggunakan Gambar Poster QR Resmi SI PELITA)
         function initPortalQr() {
-            const target = document.getElementById('portal-qrcode');
-            if (!target) return;
-            target.innerHTML = '';
-            
-            // Mengambil URL portal saat ini secara dinamis
-            let currentUrl = (window.location.protocol.startsWith('http') && !window.location.hostname.includes('localhost')) 
+            let currentUrl = (window.location.protocol.startsWith('http') && !window.location.hostname.includes('localhost'))
                 ? window.location.origin + window.location.pathname.replace('index.php', '')
                 : 'https://sipelitareksrimpolestabatang.com/';
 
-            // Perbarui Badge Teks di bawah QR
             const badge = document.getElementById('portal-domain-badge');
             if (badge) {
                 try {
@@ -1952,39 +1946,15 @@ if ($isLoggedIn && !$isAdmin) {
                     badge.innerText = 'SIPELITAREKSRIMPOLESTABATANG.COM';
                 }
             }
-
-            // Generate QR Code menggunakan qrcodejs (100% lokal canvas/svg)
-            if (typeof QRCode !== 'undefined') {
-                new QRCode(target, {
-                    text: currentUrl,
-                    width: 200,
-                    height: 200,
-                    colorDark : "#002855",
-                    colorLight : "#ffffff",
-                    correctLevel : QRCode.CorrectLevel.H
-                });
-            } else {
-                target.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(currentUrl)}" alt="QR Code Portal" class="w-48 h-48 rounded-lg">`;
-            }
         }
 
         function downloadPortalQr() {
-            const qrImg = document.querySelector('#portal-qrcode img') || document.querySelector('#portal-qrcode canvas');
-            if (!qrImg) {
-                showModal('Peringatan', 'QR Code sedang dimuat. Silakan coba sesaat lagi.', false);
-                return;
-            }
-            
-            let url = '';
-            if (qrImg.tagName.toLowerCase() === 'img') {
-                url = qrImg.src;
-            } else if (qrImg.tagName.toLowerCase() === 'canvas') {
-                url = qrImg.toDataURL('image/png');
-            }
+            const qrImg = document.querySelector('#portal-qrcode img');
+            const url = qrImg ? qrImg.getAttribute('src') : 'assets/img/qr-portal.jpg';
 
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'QR_CODE_SATRESKRIM_POLRESTA_BATANG.png';
+            a.download = 'QR_CODE_SI_PELITA_SATRESKRIM_POLRESTA_BATANG.jpg';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
