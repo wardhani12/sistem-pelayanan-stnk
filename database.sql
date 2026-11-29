@@ -117,6 +117,7 @@ CREATE TABLE `pengajuan` (
     `sk_tanggal_surat` DATE NULL,
     `sk_kaurmintu_nama` VARCHAR(120) NULL,
     `sk_kaurmintu_pangkat_nrp` VARCHAR(120) NULL,
+    `sk_rujukan_json` TEXT NULL,
 
     -- Data Pemohon & Domisili
     `alamat_pemohon` TEXT NULL,
@@ -146,6 +147,9 @@ CREATE TABLE `pengajuan` (
     `bap_saksi1` VARCHAR(100) NULL,
     `bap_saksi2` VARCHAR(100) NULL,
     `bap_tanggal` DATE NULL,
+    `bap_jam` VARCHAR(20) NULL,
+    `bap_tanggal_lapor_polsek` DATE NULL,
+    `bap_jawaban_json` TEXT NULL,
     `bap_recorded_at` DATETIME NULL,
 
     -- Pejabat Penyidik & Kasat Reskrim

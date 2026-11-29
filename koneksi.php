@@ -106,7 +106,10 @@ function getPengajuanMigrationColumns() {
         'bap_saksi1'                     => "ALTER TABLE `pengajuan` ADD COLUMN `bap_saksi1` VARCHAR(100) NULL AFTER `bap_status_sengketa`",
         'bap_saksi2'                     => "ALTER TABLE `pengajuan` ADD COLUMN `bap_saksi2` VARCHAR(100) NULL AFTER `bap_saksi1`",
         'bap_tanggal'                    => "ALTER TABLE `pengajuan` ADD COLUMN `bap_tanggal` DATE NULL AFTER `bap_saksi2`",
-        'bap_recorded_at'                => "ALTER TABLE `pengajuan` ADD COLUMN `bap_recorded_at` DATETIME NULL AFTER `bap_tanggal`",
+        'bap_jam'                        => "ALTER TABLE `pengajuan` ADD COLUMN `bap_jam` VARCHAR(20) NULL AFTER `bap_tanggal`",
+        'bap_tanggal_lapor_polsek'       => "ALTER TABLE `pengajuan` ADD COLUMN `bap_tanggal_lapor_polsek` DATE NULL AFTER `bap_jam`",
+        'bap_jawaban_json'               => "ALTER TABLE `pengajuan` ADD COLUMN `bap_jawaban_json` TEXT NULL AFTER `bap_tanggal_lapor_polsek`",
+        'bap_recorded_at'                => "ALTER TABLE `pengajuan` ADD COLUMN `bap_recorded_at` DATETIME NULL AFTER `bap_jawaban_json`",
 
         // Penyidik, Kasat & Surat Keterangan DPB STNK (KAURMINTU)
         'nama_penyidik'                  => "ALTER TABLE `pengajuan` ADD COLUMN `nama_penyidik` VARCHAR(100) NULL AFTER `bap_recorded_at`",
@@ -122,7 +125,8 @@ function getPengajuanMigrationColumns() {
         'sk_jam_laporan'                 => "ALTER TABLE `pengajuan` ADD COLUMN `sk_jam_laporan` VARCHAR(20) NULL AFTER `sk_tanggal_laporan`",
         'sk_tanggal_surat'               => "ALTER TABLE `pengajuan` ADD COLUMN `sk_tanggal_surat` DATE NULL AFTER `sk_jam_laporan`",
         'sk_kaurmintu_nama'              => "ALTER TABLE `pengajuan` ADD COLUMN `sk_kaurmintu_nama` VARCHAR(120) NULL AFTER `sk_tanggal_surat`",
-        'sk_kaurmintu_pangkat_nrp'       => "ALTER TABLE `pengajuan` ADD COLUMN `sk_kaurmintu_pangkat_nrp` VARCHAR(120) NULL AFTER `sk_kaurmintu_nama`"
+        'sk_kaurmintu_pangkat_nrp'       => "ALTER TABLE `pengajuan` ADD COLUMN `sk_kaurmintu_pangkat_nrp` VARCHAR(120) NULL AFTER `sk_kaurmintu_nama`",
+        'sk_rujukan_json'                => "ALTER TABLE `pengajuan` ADD COLUMN `sk_rujukan_json` TEXT NULL AFTER `sk_kaurmintu_pangkat_nrp`"
     ];
 }
 

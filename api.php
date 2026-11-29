@@ -505,6 +505,20 @@ switch ($action) {
         $kasatNama       = clean_input($_POST['bap_kasat_nama'] ?? '');
         $kasatPangkatNrp = clean_input($_POST['bap_kasat_pangkat_nrp'] ?? '');
         $bapTanggal      = !empty($_POST['bap_tanggal']) ? clean_input($_POST['bap_tanggal']) : date('Y-m-d');
+        $bapJam          = clean_input($_POST['bap_jam'] ?? '');
+        $bapTglLaporPol  = !empty($_POST['bap_tanggal_lapor_polsek']) ? clean_input($_POST['bap_tanggal_lapor_polsek']) : null;
+        $bapJawabanRaw   = trim((string)($_POST['bap_jawaban_json'] ?? ''));
+        $bapJawabanJson  = null;
+        if ($bapJawabanRaw !== '') {
+            $decodedJwb = json_decode($bapJawabanRaw, true);
+            if (is_array($decodedJwb)) {
+                $cleanJwb = [];
+                foreach ($decodedJwb as $k => $v) {
+                    $cleanJwb[(string)$k] = trim((string)$v);
+                }
+                $bapJawabanJson = json_encode($cleanJwb, JSON_UNESCAPED_UNICODE);
+            }
+        }
 
         $statusUpdate = clean_input($_POST['status_verifikasi'] ?? 'Selesai');
         if (!in_array($statusUpdate, ['Terverifikasi / Siap BAP', 'Selesai'], true)) {
@@ -592,6 +606,31 @@ switch ($action) {
             'bap_tanggal'       => $bapTanggal,
             'id'                => $id
         ]);
+
+        // Simpan kolom tambahan Klarifikasi 13 pertanyaan secara aman jika kolom migrasi sudah tersedia
+        try {
+            $existingCols = $pdo->query("SHOW COLUMNS FROM `pengajuan`")->fetchAll(PDO::FETCH_COLUMN);
+            $extraSets = [];
+            $extraParams = ['id' => $id];
+            if (in_array('bap_jam', $existingCols, true)) {
+                $extraSets[] = "`bap_jam` = :bap_jam";
+                $extraParams['bap_jam'] = $bapJam !== '' ? $bapJam : null;
+            }
+            if (in_array('bap_tanggal_lapor_polsek', $existingCols, true)) {
+                $extraSets[] = "`bap_tanggal_lapor_polsek` = :bap_tgl_lapor";
+                $extraParams['bap_tgl_lapor'] = $bapTglLaporPol;
+            }
+            if (in_array('bap_jawaban_json', $existingCols, true)) {
+                $extraSets[] = "`bap_jawaban_json` = :bap_jwb";
+                $extraParams['bap_jwb'] = $bapJawabanJson;
+            }
+            if (!empty($extraSets)) {
+                $stmtExtra = $pdo->prepare("UPDATE `pengajuan` SET " . implode(', ', $extraSets) . " WHERE `id` = :id");
+                $stmtExtra->execute($extraParams);
+            }
+        } catch (Throwable $e) {
+            // Jangan gagalkan penyimpanan BAP inti bila migrasi tambahan belum dijalankan
+        }
 
         echo json_encode([
             'success' => true,

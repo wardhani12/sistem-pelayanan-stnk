@@ -438,7 +438,7 @@ $excelQuery = http_build_query([
     <img src="assets/img/logo.png?v=202612" alt="Logo SI PELITA">
     <div class="kop-text">
       <div class="l1">KEPOLISIAN NEGARA REPUBLIK INDONESIA</div>
-      <div class="l2">DAERAH JAWA TENGAH — RESOR BATANG</div>
+      <div class="l2">DAERAH JAWA TENGAH — RESOR KOTA BATANG</div>
       <div class="l3">SATUAN RESERSE KRIMINAL</div>
       <div class="l4">Jalan Gajah Mada No. 200, Batang, Jawa Tengah 51211 | Website: sipelitareksrimpolestabatang.com</div>
     </div>

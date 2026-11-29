@@ -470,14 +470,17 @@ $daftarBulanRekap = [
                                                 <i class="fa-solid fa-file-signature"></i> Isi / Cetak BAP
                                             </button>
 
-                                            <?php if ($jenisLayanan === 'STNK'): ?>
-                                                <!-- STNK: Cetak Surat SKTLK -->
-                                                <button type="button"
-                                                    onclick="openSuratModal(<?= $row['id'] ?>)"
-                                                    class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 shadow-sm" title="Isi &amp; cetak Surat Keterangan (DPB) Kehilangan STNK">
-                                                    <i class="fa-solid fa-print"></i> Cetak SK STNK
-                                                </button>
-                                            <?php endif; ?>
+                                            <?php
+                                                $labelBtnSk = $jenisLayanan === 'BPKB'
+                                                    ? 'Cetak SK BPKB'
+                                                    : ($jenisLayanan === 'SERTIFIKAT_TANAH' ? 'Cetak SK Tanah' : 'Cetak SK STNK');
+                                            ?>
+                                            <!-- Cetak Surat Keterangan Resmi DPB (STNK / BPKB / Sertifikat Tanah) -->
+                                            <a href="cetak_surat.php?id=<?= (int)$row['id'] ?>"
+                                                target="_blank"
+                                                class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 shadow-sm" title="Isi &amp; cetak Surat Keterangan (DPB) resmi Resor Kota Batang">
+                                                <i class="fa-solid fa-print"></i> <?= $labelBtnSk ?>
+                                            </a>
 
                                             <!-- Tombol WhatsApp Pelapor -->
                                             <a href="https://wa.me/<?= $waNumber ?>?text=<?= rawurlencode($waText) ?>" 
@@ -929,8 +932,8 @@ $daftarBulanRekap = [
                         <i class="fa-solid fa-file-signature"></i>
                     </div>
                     <div>
-                        <h3 class="text-base font-bold text-polriBlue">Berita Acara Pemeriksaan (BAP) Saksi / Pelapor</h3>
-                        <p class="text-xs text-slate-500">Satuan Reserse Kriminal Polresta Batang (Pro Justitia)</p>
+                        <h3 class="text-base font-bold text-polriBlue">Berita Acara Pemeriksaan (BAP) Klarifikasi &amp; Surat Pernyataan</h3>
+                        <p class="text-xs text-slate-500">Satuan Reserse Kriminal Resor Kota Batang (Format Resmi 13 Pertanyaan Klarifikasi + Lampiran Surat Pernyataan)</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeBapModal()" class="text-slate-400 hover:text-slate-600 text-lg p-1">
@@ -952,12 +955,26 @@ $daftarBulanRekap = [
                             <span id="bap_verif_badge" class="font-mono bg-white px-2.5 py-0.5 rounded border border-amber-300 text-amber-900 font-extrabold text-[11px]">-</span>
                         </div>
                         <input type="text" id="bap_nomor" required placeholder="Contoh: BA / 015 / XI / 2026 / Reskrim" class="w-full bg-white border border-amber-300 rounded-lg px-3 py-2 text-xs font-mono font-bold text-slate-800 focus:outline-none focus:border-amber-600">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                            <div>
+                                <label class="block font-semibold text-amber-900 mb-0.5 text-[11px]">Tanggal Pemeriksaan BAP</label>
+                                <input type="date" id="bap_tanggal" class="w-full bg-white border border-amber-300 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-amber-600">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-amber-900 mb-0.5 text-[11px]">Pukul Pemeriksaan (WIB)</label>
+                                <input type="text" id="bap_jam" placeholder="Contoh: 10.00" class="w-full bg-white border border-amber-300 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-amber-600">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-amber-900 mb-0.5 text-[11px]">Tgl Laporan Polsek (Pernyataan)</label>
+                                <input type="date" id="bap_tanggal_lapor_polsek" class="w-full bg-white border border-amber-300 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-amber-600">
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Fokus Pemeriksaan Khusus BPKB (Bebas Jaminan Bank / Leasing) -->
                     <div id="bap_bpkb_focus_note" class="hidden bg-blue-50 border-l-4 border-polriBlue p-3 rounded-r-xl text-[11px] text-slate-700 leading-relaxed">
                         <strong class="text-polriBlue block mb-0.5"><i class="fa-solid fa-building-columns mr-1"></i> Fokus Pemeriksaan Satreskrim (Kehilangan BPKB):</strong>
-                        Pastikan pada pemeriksaan dan <strong>Pertanyaan 04 (Status Agunan/Jaminan)</strong> tercatat jelas bahwa BPKB yang dilaporkan hilang <strong>tidak sedang dijaminkan/diagunkan di Bank maupun Leasing</strong> (didukung surat keterangan bebas agunan dari minimal 3 Bank dan 3 Leasing).
+                        Pastikan pada <strong>Pertanyaan 8 (Agunan Bank/Leasing/Koperasi)</strong> dan <strong>Pertanyaan 9 (Jaminan Hutang/Gadai)</strong> tercatat tegas bahwa BPKB yang dilaporkan hilang <strong>tidak sedang diagunkan atau digadaikan</strong> (didukung surat keterangan bebas agunan dari minimal 3 Bank &amp; 3 Leasing).
                     </div>
 
                     <!-- 1. DATA PEMERIKSAAN & SAKSI -->
@@ -1013,42 +1030,68 @@ $daftarBulanRekap = [
                         </div>
                     </div>
 
-                    <!-- 2. KRONOLOGIS KEHILANGAN DOKUMEN -->
-                    <div class="space-y-2 pt-2">
+                    <!-- 2. KRONOLOGIS & PERTANYAAN KLARIFIKASI (NO. 4, 6, 7) -->
+                    <div class="space-y-2.5 pt-2">
                         <h4 class="font-bold text-slate-700 uppercase border-b pb-1 text-[11px] flex items-center gap-1.5">
-                            <i class="fa-solid fa-timeline text-polriBlue"></i> 2. Kronologis & Waktu Mengetahui Kehilangan (Pertanyaan 03)
+                            <i class="fa-solid fa-timeline text-polriBlue"></i> 2. Kronologis &amp; Keterangan Kehilangan (Pertanyaan 4, 6, 7)
                         </h4>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <label class="block font-semibold text-slate-600 mb-1">Perkiraan Waktu Kehilangan</label>
-                                <input type="text" id="bap_waktu_kehilangan" placeholder="Contoh: Sekitar Oktober 2026 pukul 14.00 WIB" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue">
+                                <input type="text" id="bap_waktu_kehilangan" placeholder="Contoh: 15 Oktober 2026" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue">
                             </div>
                             <div>
                                 <label class="block font-semibold text-slate-600 mb-1">Perkiraan Lokasi / TKP Kehilangan</label>
                                 <input type="text" id="bap_tempat_kehilangan" placeholder="Lokasi perkiraan dokumen hilang/tercecer" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue">
                             </div>
                         </div>
-                        <label class="block font-semibold text-slate-600">Uraian Kronologis Menurut Keterangan Saksi <span class="text-red-500">*</span></label>
-                        <textarea id="bap_kronologi" rows="3" required placeholder="Catat keterangan asli yang disampaikan saksi/pelapor saat pemeriksaan..." class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-xs focus:outline-none focus:border-polriBlue"></textarea>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">Pertanyaan 4 — Kronologi Kapan &amp; Dimana Kehilangan <span class="text-red-500">*</span></label>
+                            <textarea id="bap_kronologi" rows="3" required placeholder="Catat keterangan asli kronologi hilang yang disampaikan pelapor saat pemeriksaan..." class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-xs focus:outline-none focus:border-polriBlue"></textarea>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Pertanyaan 6 — Kapan &amp; Dimana Terakhir Melihat</label>
+                                <input type="text" id="bap_q6" placeholder="Catat keterangan kapan & dimana terakhir melihat..." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Pertanyaan 7 — Penyebab Hilangnya Dokumen</label>
+                                <input type="text" id="bap_q7" placeholder="Catat penjelasan penyebab hilang dari pelapor..." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue">
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- 3. STATUS JAMINAN & STATUS SENGKETA -->
+                    <!-- 3. KLARIFIKASI AGUNAN, GADAI, PINJAM/JUAL & PENUTUP (NO. 8 - 13) -->
                     <div class="space-y-3 pt-2">
                         <h4 class="font-bold text-slate-700 uppercase border-b pb-1 text-[11px] flex items-center gap-1.5">
-                            <i class="fa-solid fa-scale-balanced text-polriBlue"></i> 3. Klarifikasi Agunan Bank/Leasing & Status Hukum (Pertanyaan 04 & 05)
+                            <i class="fa-solid fa-scale-balanced text-polriBlue"></i> 3. Klarifikasi Agunan, Gadai, Kepemilikan &amp; Penutup (Pertanyaan 8 s/d 13)
                         </h4>
-                        <div class="space-y-2">
+                        <div class="space-y-2.5">
                             <div>
-                                <label class="block font-semibold text-slate-600 mb-1">Status Agunan / Jaminan (Bank/Leasing/Koperasi) <span class="text-red-500">*</span>:</label>
-                                <input type="text" id="bap_status_jaminan" required placeholder="Catat jawaban saksi terkait status jaminan/agunan..." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue font-semibold">
+                                <label class="block font-semibold text-slate-600 mb-1">Pertanyaan 8 — Status Agunan / Jaminan Hutang (Bank / Leasing / Koperasi) <span class="text-red-500">*</span></label>
+                                <input type="text" id="bap_status_jaminan" required placeholder="Contoh: Tidak sedang digunakan sebagai agunan/jaminan hutang di Bank, Leasing, maupun Koperasi." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue font-semibold">
                             </div>
                             <div>
-                                <label class="block font-semibold text-slate-600 mb-1">Status Sengketa Hak Kepemilikan (Pidana/Perdata) <span class="text-red-500">*</span>:</label>
-                                <input type="text" id="bap_status_sengketa" required placeholder="Catat jawaban saksi terkait status sengketa..." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue font-semibold">
+                                <label class="block font-semibold text-slate-600 mb-1">Pertanyaan 9 — Status Jaminan Hutang / Digadaikan ke Orang Lain / Sengketa <span class="text-red-500">*</span></label>
+                                <input type="text" id="bap_status_sengketa" required placeholder="Contoh: Tidak digunakan sebagai jaminan hutang / digadaikan kepada orang lain." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue font-semibold">
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block font-semibold text-slate-600 mb-1">Pertanyaan 10 — Pernah Menjual / Meminjamkan?</label>
+                                    <input type="text" id="bap_q10" placeholder="Contoh: Tidak pernah menjual ataupun meminjamkan kepada orang lain." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue">
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-slate-600 mb-1">Pertanyaan 11 — Sejak Kapan Memiliki?</label>
+                                    <input type="text" id="bap_q11" placeholder="Contoh: Sejak tahun 2021 membeli secara lunas." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue">
+                                </div>
                             </div>
                             <div>
-                                <label class="block font-semibold text-slate-600 mb-1">Keterangan Tambahan Saksi (Pertanyaan 07):</label>
-                                <input type="text" id="bap_keterangan_tambahan" placeholder="Opsional — catat keterangan tambahan bila ada" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue">
+                                <label class="block font-semibold text-slate-600 mb-1">Pertanyaan 12 — Apakah Merasa Dipaksa / Dipengaruhi? (Kosongkan = jawaban baku bebas paksaan)</label>
+                                <input type="text" id="bap_q12" placeholder="Alternatif: Dalam memberikan keterangan sekarang ini saya tidak merasa dipaksa ataupun dipengaruhi oleh siapapun, termasuk oleh pemeriksa." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Pertanyaan 13 — Keterangan Tambahan (Kosongkan = jawaban baku sudah benar semua)</label>
+                                <input type="text" id="bap_keterangan_tambahan" placeholder="Alternatif: Ya, keterangan yang saya berikan sudah benar semua dan tidak ada keterangan lain yang akan saya tambahkan." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue">
                             </div>
                         </div>
                     </div>
@@ -1551,6 +1594,15 @@ $daftarBulanRekap = [
             const suggestedNomorBap = `BA / ${String(row.id).padStart(3, '0')} / ${blnRomawi} / ${tahunNow} / Reskrim`;
 
             document.getElementById('bap_nomor').value = row.nomor_bap || suggestedNomorBap;
+            document.getElementById('bap_tanggal').value = row.bap_tanggal || dateObj.toISOString().slice(0, 10);
+            document.getElementById('bap_jam').value = row.bap_jam || '';
+            document.getElementById('bap_tanggal_lapor_polsek').value = row.bap_tanggal_lapor_polsek || '';
+
+            let jwbMap = {};
+            try {
+                if (row.bap_jawaban_json) jwbMap = JSON.parse(row.bap_jawaban_json) || {};
+            } catch (e) { jwbMap = {}; }
+
             document.getElementById('bap_nama').value = row.bap_saksi_nama || row.nama || '';
             document.getElementById('bap_nik').value = row.bap_saksi_nik || row.nik || '';
             document.getElementById('bap_tempat_lahir').value = row.tempat_lahir || '';
@@ -1565,8 +1617,13 @@ $daftarBulanRekap = [
             document.getElementById('bap_waktu_kehilangan').value = row.bap_waktu_kehilangan || '';
             document.getElementById('bap_tempat_kehilangan').value = row.bap_tempat_kehilangan || row.tkp_kehilangan || '';
             document.getElementById('bap_kronologi').value = row.bap_kronologi || '';
+            document.getElementById('bap_q6').value = jwbMap.q6 || '';
+            document.getElementById('bap_q7').value = jwbMap.q7 || '';
             document.getElementById('bap_status_jaminan').value = row.bap_status_jaminan || '';
             document.getElementById('bap_status_sengketa').value = row.bap_status_sengketa || '';
+            document.getElementById('bap_q10').value = jwbMap.q10 || '';
+            document.getElementById('bap_q11').value = jwbMap.q11 || '';
+            document.getElementById('bap_q12').value = jwbMap.q12 || '';
             document.getElementById('bap_keterangan_tambahan').value = row.bap_keterangan_tambahan || '';
 
             document.getElementById('bap_penyidik').value = row.nama_penyidik || '';
@@ -1592,6 +1649,16 @@ $daftarBulanRekap = [
             formData.append('action', 'admin_save_bap');
             formData.append('id', id);
             formData.append('nomor_bap', document.getElementById('bap_nomor').value);
+            formData.append('bap_tanggal', document.getElementById('bap_tanggal').value);
+            formData.append('bap_jam', document.getElementById('bap_jam').value);
+            formData.append('bap_tanggal_lapor_polsek', document.getElementById('bap_tanggal_lapor_polsek').value);
+            formData.append('bap_jawaban_json', JSON.stringify({
+                q6: document.getElementById('bap_q6').value,
+                q7: document.getElementById('bap_q7').value,
+                q10: document.getElementById('bap_q10').value,
+                q11: document.getElementById('bap_q11').value,
+                q12: document.getElementById('bap_q12').value
+            }));
             formData.append('bap_saksi_nama', document.getElementById('bap_nama').value);
             formData.append('bap_saksi_nik', document.getElementById('bap_nik').value);
             formData.append('tempat_lahir', document.getElementById('bap_tempat_lahir').value);
