@@ -103,12 +103,20 @@ CREATE TABLE `pengajuan` (
     `nomor_tiket` VARCHAR(50) NULL,
     `nomor_surat_resmi` VARCHAR(100) NULL,
 
-    -- Rincian Ranmor (STNK / BPKB)
+    -- Rincian Ranmor (STNK / BPKB) & Surat Keterangan DPB STNK
+    `jenis_kendaraan` VARCHAR(100) NULL,
+    `model_kendaraan` VARCHAR(100) NULL,
     `no_rangka` VARCHAR(100) NULL,
     `no_mesin` VARCHAR(100) NULL,
     `warna` VARCHAR(50) NULL,
     `tahun_kendaraan` VARCHAR(10) NULL,
     `atas_nama_stnk` VARCHAR(100) NULL,
+    `sk_sektor_polsek` VARCHAR(120) NULL,
+    `sk_tanggal_laporan` DATE NULL,
+    `sk_jam_laporan` VARCHAR(20) NULL,
+    `sk_tanggal_surat` DATE NULL,
+    `sk_kaurmintu_nama` VARCHAR(120) NULL,
+    `sk_kaurmintu_pangkat_nrp` VARCHAR(120) NULL,
 
     -- Data Pemohon & Domisili
     `alamat_pemohon` TEXT NULL,

@@ -136,7 +136,7 @@ function formatObyekRekap(array $r): string {
     if ($jl === 'SERTIFIKAT_TANAH') {
         $parts = [];
         if (!empty($r['nomor_sertifikat'])) $parts[] = 'No: ' . $r['nomor_sertifikat'];
-        if (!empty($r['atas_nama_sertifikat'])) $parts[] = 'A.N: ' . $r['atas_nama_sertifikat'];
+        if (!empty($r['atas_nama_hak'])) $parts[] = 'A.N: ' . $r['atas_nama_hak'];
         if (!empty($r['luas_tanah'])) $parts[] = 'Luas: ' . $r['luas_tanah'] . ' m2';
         if (!empty($r['lokasi_tanah'])) $parts[] = $r['lokasi_tanah'];
         return !empty($parts) ? implode(' | ', $parts) : '-';
@@ -144,7 +144,7 @@ function formatObyekRekap(array $r): string {
     $parts = [];
     if (!empty($r['nopol'])) $parts[] = $r['nopol'];
     if (!empty($r['merek'])) $parts[] = $r['merek'];
-    if (!empty($r['atas_nama'])) $parts[] = 'A.N: ' . $r['atas_nama'];
+    if (!empty($r['atas_nama_stnk'])) $parts[] = 'A.N: ' . $r['atas_nama_stnk'];
     return !empty($parts) ? implode(' | ', $parts) : '-';
 }
 

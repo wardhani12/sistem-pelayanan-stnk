@@ -108,13 +108,21 @@ function getPengajuanMigrationColumns() {
         'bap_tanggal'                    => "ALTER TABLE `pengajuan` ADD COLUMN `bap_tanggal` DATE NULL AFTER `bap_saksi2`",
         'bap_recorded_at'                => "ALTER TABLE `pengajuan` ADD COLUMN `bap_recorded_at` DATETIME NULL AFTER `bap_tanggal`",
 
-        // Penyidik & Kasat
+        // Penyidik, Kasat & Surat Keterangan DPB STNK (KAURMINTU)
         'nama_penyidik'                  => "ALTER TABLE `pengajuan` ADD COLUMN `nama_penyidik` VARCHAR(100) NULL AFTER `bap_recorded_at`",
         'pangkat_penyidik'               => "ALTER TABLE `pengajuan` ADD COLUMN `pangkat_penyidik` VARCHAR(100) NULL AFTER `nama_penyidik`",
         'nrp_penyidik'                   => "ALTER TABLE `pengajuan` ADD COLUMN `nrp_penyidik` VARCHAR(50) NULL AFTER `pangkat_penyidik`",
         'bap_penyidik_jabatan'           => "ALTER TABLE `pengajuan` ADD COLUMN `bap_penyidik_jabatan` VARCHAR(150) NULL AFTER `nrp_penyidik`",
         'bap_kasat_nama'                 => "ALTER TABLE `pengajuan` ADD COLUMN `bap_kasat_nama` VARCHAR(150) NULL AFTER `bap_penyidik_jabatan`",
-        'bap_kasat_pangkat_nrp'          => "ALTER TABLE `pengajuan` ADD COLUMN `bap_kasat_pangkat_nrp` VARCHAR(100) NULL AFTER `bap_kasat_nama`"
+        'bap_kasat_pangkat_nrp'          => "ALTER TABLE `pengajuan` ADD COLUMN `bap_kasat_pangkat_nrp` VARCHAR(100) NULL AFTER `bap_kasat_nama`",
+        'jenis_kendaraan'                => "ALTER TABLE `pengajuan` ADD COLUMN `jenis_kendaraan` VARCHAR(100) NULL AFTER `merek`",
+        'model_kendaraan'                => "ALTER TABLE `pengajuan` ADD COLUMN `model_kendaraan` VARCHAR(100) NULL AFTER `jenis_kendaraan`",
+        'sk_sektor_polsek'               => "ALTER TABLE `pengajuan` ADD COLUMN `sk_sektor_polsek` VARCHAR(120) NULL AFTER `atas_nama_stnk`",
+        'sk_tanggal_laporan'             => "ALTER TABLE `pengajuan` ADD COLUMN `sk_tanggal_laporan` DATE NULL AFTER `sk_sektor_polsek`",
+        'sk_jam_laporan'                 => "ALTER TABLE `pengajuan` ADD COLUMN `sk_jam_laporan` VARCHAR(20) NULL AFTER `sk_tanggal_laporan`",
+        'sk_tanggal_surat'               => "ALTER TABLE `pengajuan` ADD COLUMN `sk_tanggal_surat` DATE NULL AFTER `sk_jam_laporan`",
+        'sk_kaurmintu_nama'              => "ALTER TABLE `pengajuan` ADD COLUMN `sk_kaurmintu_nama` VARCHAR(120) NULL AFTER `sk_tanggal_surat`",
+        'sk_kaurmintu_pangkat_nrp'       => "ALTER TABLE `pengajuan` ADD COLUMN `sk_kaurmintu_pangkat_nrp` VARCHAR(120) NULL AFTER `sk_kaurmintu_nama`"
     ];
 }
 

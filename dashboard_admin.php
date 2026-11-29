@@ -474,8 +474,8 @@ $daftarBulanRekap = [
                                                 <!-- STNK: Cetak Surat SKTLK -->
                                                 <button type="button"
                                                     onclick="openSuratModal(<?= $row['id'] ?>)"
-                                                    class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 shadow-sm" title="Buka form & cetak SKTLK STNK">
-                                                    <i class="fa-solid fa-print"></i> Cetak SKTLK
+                                                    class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 shadow-sm" title="Isi &amp; cetak Surat Keterangan (DPB) Kehilangan STNK">
+                                                    <i class="fa-solid fa-print"></i> Cetak SK STNK
                                                 </button>
                                             <?php endif; ?>
 
