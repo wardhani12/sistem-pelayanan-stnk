@@ -249,7 +249,7 @@ $daftarBulanRekap = [
                     </div>
                     <div>
                         <h3 class="text-sm font-extrabold text-polriBlue">Unduh Rekap Laporan Bulanan &amp; Tahunan</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">Pilih periode dan layanan untuk mengunduh rekap Excel atau cetak PDF berkop Satreskrim. Data asli di database tetap tersimpan permanen.</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Pilih periode dan layanan untuk mengunduh rekap Excel atau cetak PDF berkop Satreskrim.</p>
                     </div>
                 </div>
                 <form method="GET" action="export_rekap.php" class="flex flex-wrap items-center gap-2">
