@@ -103,7 +103,7 @@ if ($isLoggedIn && !$isAdmin) {
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-    <link rel="icon" type="image/png" href="assets/img/logo.png?v=202611">
+    <link rel="icon" type="image/png" href="assets/img/logo.png?v=202612">
     <style>
         body { font-family: 'Inter', sans-serif; }
     </style>
@@ -142,7 +142,7 @@ if ($isLoggedIn && !$isAdmin) {
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
             <div class="flex items-center space-x-4">
                 <div class="bg-white/10 p-1.5 rounded-xl border border-polriGold/40 shadow-sm flex items-center justify-center">
-                    <img src="assets/img/logo.png?v=202611" alt="Logo Polda Jateng Polresta Batang" class="h-12 w-auto object-contain">
+                    <img src="assets/img/logo.png?v=202612" alt="Logo Polda Jateng Polresta Batang" class="h-12 w-auto object-contain">
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
