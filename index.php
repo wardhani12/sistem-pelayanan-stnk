@@ -38,11 +38,11 @@ if ($isLoggedIn && !$isAdmin) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SI PELITA 💡 - Sistem Informasi Pelayanan Kehilangan STNK Satreskrim Polresta Batang</title>
+    <title>SI PELITA 💡 - Sistem Informasi Pelayanan Satreskrim Polresta Batang (STNK, BPKB, Sertifikat Tanah)</title>
 
     <!-- SEO & Metadata Dasar -->
-    <meta name="description" content="SI PELITA (Sistem Informasi Pelayanan Kehilangan STNK) - Satreskrim Polresta Batang. Layanan resmi online pendaftaran & verifikasi berkas permohonan surat kehilangan STNK cepat, akuntabel, dan terpadu.">
-    <meta name="keywords" content="SI PELITA, Surat Kehilangan STNK, Satreskrim Polresta Batang, Polres Batang, Lapor Kehilangan STNK, Pelayanan Publik Batang">
+    <meta name="description" content="SI PELITA (Sistem Informasi Pelayanan Satreskrim Polresta Batang) - Layanan resmi online pendaftaran & verifikasi berkas permohonan surat kehilangan STNK, BPKB, dan Sertifikat Tanah dengan jadwal BAP terpadu.">
+    <meta name="keywords" content="SI PELITA, Surat Kehilangan STNK, Kehilangan BPKB, Kehilangan Sertifikat Tanah, BAP Satreskrim, Polresta Batang, Polres Batang, Pelayanan Publik Batang">
     <meta name="author" content="Satreskrim Polresta Batang">
 
     <!-- Open Graph / WhatsApp Preview Meta Tags -->
@@ -135,7 +135,7 @@ if ($isLoggedIn && !$isAdmin) {
                         <span class="bg-amber-400 text-slate-950 font-black px-2.5 py-0.5 rounded text-[11px] uppercase tracking-wider shadow-sm">SI PELITA 💡</span>
                         <h1 class="text-base sm:text-lg font-bold tracking-wide uppercase text-polriGold-light">Satreskrim Polresta Batang</h1>
                     </div>
-                    <p class="text-xs text-slate-300">Sistem Informasi Pelayanan Kehilangan STNK Satreskrim Polresta Batang</p>
+                    <p class="text-xs text-slate-300">Sistem Informasi Pelayanan Kehilangan STNK, BPKB & Sertifikat Tanah</p>
                 </div>
             </div>
             <div class="hidden lg:flex items-center space-x-3 text-xs">
@@ -224,9 +224,9 @@ if ($isLoggedIn && !$isAdmin) {
                     </div>
                     <div class="max-w-2xl relative z-10">
                         <span class="bg-polriGold/20 text-polriGold border border-polriGold/40 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">Polres Batang Presisi</span>
-                        <h2 class="text-2xl sm:text-4xl font-extrabold mt-3 text-white">Pelayanan Surat Kehilangan STNK Satreskrim</h2>
+                        <h2 class="text-2xl sm:text-4xl font-extrabold mt-3 text-white">Pelayanan Terpadu Satreskrim Polresta Batang</h2>
                         <p class="text-slate-300 mt-2 text-sm sm:text-base leading-relaxed">
-                            Portal resmi pengurusan surat kehilangan Surat Tanda Nomor Kendaraan secara transparan, cepat, dan terintegrasi dengan Polresta Batang.
+                            Portal resmi pengurusan dokumen kehilangan STNK, BPKB Kendaraan, dan Sertifikat Tanah secara transparan, akuntabel, dan terjadwal Berita Acara Pemeriksaan (BAP).
                         </p>
                         <div class="mt-6 flex flex-wrap gap-3">
                             <button onclick="handleStartSubmission()" class="bg-polriGold hover:bg-polriGold-dark text-polriBlue-dark font-bold px-6 py-2.5 rounded-xl shadow-lg transition flex items-center gap-2">
@@ -235,6 +235,86 @@ if ($isLoggedIn && !$isAdmin) {
                             <a href="https://wa.me/6285784272543" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-5 py-2.5 rounded-xl transition flex items-center gap-2">
                                 <i class="fa-brands fa-whatsapp"></i> Hubungi Admin (085784272543)
                             </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3 Kartu Pilihan Layanan Satreskrim -->
+                <div>
+                    <div class="text-center max-w-2xl mx-auto mb-6">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-600 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">3 Layanan Resmi</span>
+                        <h3 class="text-xl sm:text-2xl font-bold text-polriBlue mt-2">Pilihan Jenis Pelayanan Kehilangan</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">Pilih jenis dokumen yang Anda laporkan hilang untuk melihat persyaratan dan memulai pengajuan.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <!-- Layanan 1: STNK -->
+                        <div class="bg-white rounded-2xl p-6 border-2 border-blue-200 hover:border-polriBlue shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                            <div>
+                                <div class="w-12 h-12 rounded-xl bg-blue-50 text-polriBlue flex items-center justify-center text-xl mb-4 font-bold">
+                                    <i class="fa-solid fa-motorcycle"></i>
+                                </div>
+                                <span class="bg-blue-100 text-polriBlue text-[10px] font-bold px-2 py-0.5 rounded uppercase">Kendaraan Bermotor</span>
+                                <h4 class="text-lg font-bold text-slate-800 mt-2">Kehilangan STNK</h4>
+                                <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                                    Penerbitan Surat Keterangan Tanda Lapor Kehilangan (SKTLK) STNK kendaraan roda dua maupun roda empat.
+                                </p>
+                                <div class="mt-4 pt-3 border-t border-slate-100 space-y-1 text-xs text-slate-600">
+                                    <div class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-600 text-[11px]"></i> 4 Dokumen Persyaratan</div>
+                                    <div class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-600 text-[11px]"></i> SKTLK Standar Polri</div>
+                                </div>
+                            </div>
+                            <button onclick="selectServicePublic('STNK')" class="mt-5 w-full bg-blue-50 hover:bg-polriBlue hover:text-white text-polriBlue font-bold py-2.5 rounded-xl text-xs transition border border-blue-200 flex items-center justify-center gap-2">
+                                <span>Pilih Layanan STNK</span> <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+
+                        <!-- Layanan 2: BPKB -->
+                        <div class="bg-white rounded-2xl p-6 border-2 border-amber-300 hover:border-amber-500 shadow-sm hover:shadow-md transition flex flex-col justify-between relative overflow-hidden">
+                            <div class="absolute top-0 right-0 bg-amber-500 text-slate-950 text-[9px] font-black uppercase px-3 py-1 rounded-bl-xl shadow-sm">
+                                Butuh BAP
+                            </div>
+                            <div>
+                                <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center text-xl mb-4 font-bold">
+                                    <i class="fa-solid fa-car-side"></i>
+                                </div>
+                                <span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase">Dokumen Kepemilikan</span>
+                                <h4 class="text-lg font-bold text-slate-800 mt-2">Kehilangan BPKB</h4>
+                                <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                                    Penerbitan Berita Acara Pemeriksaan (BAP) Penyidik untuk pengurusan BPKB Duplikat sesuai Perpol No. 7 Tahun 2021.
+                                </p>
+                                <div class="mt-4 pt-3 border-t border-slate-100 space-y-1 text-xs text-slate-600">
+                                    <div class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-600 text-[11px]"></i> 9 Dokumen Ceklis</div>
+                                    <div class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-600 text-[11px]"></i> Jadwal BAP Satreskrim</div>
+                                </div>
+                            </div>
+                            <button onclick="selectServicePublic('BPKB')" class="mt-5 w-full bg-amber-50 hover:bg-amber-500 hover:text-slate-950 text-amber-900 font-bold py-2.5 rounded-xl text-xs transition border border-amber-300 flex items-center justify-center gap-2">
+                                <span>Pilih Layanan BPKB</span> <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+
+                        <!-- Layanan 3: Sertifikat Tanah -->
+                        <div class="bg-white rounded-2xl p-6 border-2 border-emerald-300 hover:border-emerald-600 shadow-sm hover:shadow-md transition flex flex-col justify-between relative overflow-hidden">
+                            <div class="absolute top-0 right-0 bg-emerald-600 text-white text-[9px] font-black uppercase px-3 py-1 rounded-bl-xl shadow-sm">
+                                Butuh BAP
+                            </div>
+                            <div>
+                                <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xl mb-4 font-bold">
+                                    <i class="fa-solid fa-mountain-sun"></i>
+                                </div>
+                                <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase">Pertanahan (BPN)</span>
+                                <h4 class="text-lg font-bold text-slate-800 mt-2">Sertifikat Tanah</h4>
+                                <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                                    Pemeriksaan BAP & Rekomendasi Satreskrim untuk pengajuan penerbitan Sertifikat Pengganti ke Kantor Pertanahan/BPN.
+                                </p>
+                                <div class="mt-4 pt-3 border-t border-slate-100 space-y-1 text-xs text-slate-600">
+                                    <div class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-600 text-[11px]"></i> 9 Dokumen Persyaratan Desa/BPN</div>
+                                    <div class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-600 text-[11px]"></i> Klarifikasi Bebas Sengketa</div>
+                                </div>
+                            </div>
+                            <button onclick="selectServicePublic('SERTIFIKAT_TANAH')" class="mt-5 w-full bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-900 font-bold py-2.5 rounded-xl text-xs transition border border-emerald-300 flex items-center justify-center gap-2">
+                                <span>Pilih Layanan Tanah</span> <i class="fa-solid fa-arrow-right"></i>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -309,83 +389,107 @@ if ($isLoggedIn && !$isAdmin) {
             <!-- ======================================================== -->
             <section id="tab-requirements" class="tab-content hidden space-y-6">
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
-                    <div class="flex items-center gap-3 mb-6">
-                        <div class="bg-polriBlue text-polriGold p-3 rounded-xl">
-                            <i class="fa-solid fa-file-shield text-xl"></i>
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+                        <div class="flex items-center gap-3">
+                            <div class="bg-polriBlue text-polriGold p-3 rounded-xl">
+                                <i class="fa-solid fa-file-shield text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold text-polriBlue">Persyaratan Dokumen Permohonan Resmi</h3>
+                                <p class="text-sm text-slate-500">Pilih jenis layanan untuk melihat rincian dokumen yang wajib disiapkan:</p>
+                            </div>
                         </div>
-                        <div>
-                            <h3 class="text-xl font-bold text-polriBlue">Persyaratan Dokumen Permohonan Surat Kehilangan STNK</h3>
-                            <p class="text-sm text-slate-500">Pastikan 4 persyaratan utama berikut telah Anda siapkan sebelum datang ke Satreskrim:</p>
+
+                        <!-- Pill Switcher Layanan -->
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="showReqTab('STNK')" id="btn-req-stnk" class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-polriBlue text-white shadow-sm">
+                                <i class="fa-solid fa-motorcycle"></i> STNK (4 Berkas)
+                            </button>
+                            <button type="button" onclick="showReqTab('BPKB')" id="btn-req-bpkb" class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200">
+                                <i class="fa-solid fa-car-side"></i> BPKB (9 Berkas)
+                            </button>
+                            <button type="button" onclick="showReqTab('SERTIFIKAT_TANAH')" id="btn-req-tanah" class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200">
+                                <i class="fa-solid fa-mountain-sun"></i> Sertifikat Tanah (9 Berkas)
+                            </button>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 flex items-start space-x-4">
-                            <div class="bg-blue-100 text-polriBlue p-3 rounded-lg text-lg font-bold">1</div>
-                            <div class="flex-grow">
-                                <h4 class="font-bold text-slate-800 text-base">Surat Kehilangan dari Polsek / Polres Setempat</h4>
-                                <p class="text-xs text-slate-600 mt-1">Surat keterangan laporan awal kehilangan yang diterbitkan oleh kepolisian sektor (Polsek) wilayah kejadian atau polres terdekat.</p>
-                                <div class="mt-3">
-                                    <label class="inline-flex items-center text-xs font-semibold text-polriBlue cursor-pointer">
-                                        <input type="checkbox" class="w-4 h-4 rounded text-polriBlue focus:ring-polriBlue mr-2 req-check" data-item="1"> Checklist Dokumen Ini
-                                    </label>
+                    <!-- KONTEN PERSYARATAN: 1. STNK -->
+                    <div id="req-content-stnk" class="req-service-content space-y-6">
+                        <div class="bg-blue-50 border-l-4 border-polriBlue p-4 rounded-r-xl text-xs text-slate-700">
+                            <strong>Dasar Pelayanan:</strong> Pengurusan Surat Keterangan Tanda Lapor Kehilangan (SKTLK) STNK Satreskrim Polresta Batang. Siapkan 4 dokumen utama berikut:
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-start space-x-3">
+                                <div class="bg-blue-100 text-polriBlue p-2.5 rounded-lg text-sm font-bold">1</div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">Surat Kehilangan Polsek / Polres Setempat</h4>
+                                    <p class="text-xs text-slate-600 mt-0.5">Surat laporan awal kehilangan yang diterbitkan oleh Polsek jajaran Polres Batang atau SPKT Polresta Batang.</p>
                                 </div>
                             </div>
-                        </div>
-
-                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 flex items-start space-x-4">
-                            <div class="bg-blue-100 text-polriBlue p-3 rounded-lg text-lg font-bold">2</div>
-                            <div class="flex-grow">
-                                <h4 class="font-bold text-slate-800 text-base">Membawa Surat Kehilangan dari Radio</h4>
-                                <p class="text-xs text-slate-600 mt-1">Bukti siaran pengumuman kehilangan barang/STNK yang disiarkan melalui radio lokal resmi yang bermitra dengan kepolisian.</p>
-                                <div class="mt-3">
-                                    <label class="inline-flex items-center text-xs font-semibold text-polriBlue cursor-pointer">
-                                        <input type="checkbox" class="w-4 h-4 rounded text-polriBlue focus:ring-polriBlue mr-2 req-check" data-item="2"> Checklist Dokumen Ini
-                                    </label>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-start space-x-3">
+                                <div class="bg-blue-100 text-polriBlue p-2.5 rounded-lg text-sm font-bold">2</div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">Bukti Siaran Radio Kehilangan</h4>
+                                    <p class="text-xs text-slate-600 mt-0.5">Kwitansi / surat bukti pengumuman kehilangan yang disiarkan di stasiun radio lokal resmi.</p>
                                 </div>
                             </div>
-                        </div>
-
-                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 flex items-start space-x-4">
-                            <div class="bg-blue-100 text-polriBlue p-3 rounded-lg text-lg font-bold">3</div>
-                            <div class="flex-grow">
-                                <h4 class="font-bold text-slate-800 text-base">Fotocopy BPKB (Buku Pemilik Kendaraan Bermotor)</h4>
-                                <p class="text-xs text-slate-600 mt-1">Fotocopy lembar identitas pemilik dan halaman nomor registrasi BPKB kendaraan bersangkutan.</p>
-                                <div class="mt-3">
-                                    <label class="inline-flex items-center text-xs font-semibold text-polriBlue cursor-pointer">
-                                        <input type="checkbox" class="w-4 h-4 rounded text-polriBlue focus:ring-polriBlue mr-2 req-check" data-item="3"> Checklist Dokumen Ini
-                                    </label>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-start space-x-3">
+                                <div class="bg-blue-100 text-polriBlue p-2.5 rounded-lg text-sm font-bold">3</div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">Fotocopy BPKB Kendaraan</h4>
+                                    <p class="text-xs text-slate-600 mt-0.5">Fotocopy lembar identitas pemilik dan halaman nomor registrasi BPKB bersangkutan.</p>
                                 </div>
                             </div>
-                        </div>
-
-                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 flex items-start space-x-4">
-                            <div class="bg-blue-100 text-polriBlue p-3 rounded-lg text-lg font-bold">4</div>
-                            <div class="flex-grow">
-                                <h4 class="font-bold text-slate-800 text-base">Fotocopy KTP (Kartu Tanda Penduduk)</h4>
-                                <p class="text-xs text-slate-600 mt-1">Fotocopy KTP pemohon yang sah dan sesuai dengan nama yang tertera pada dokumen kendaraan.</p>
-                                <div class="mt-3">
-                                    <label class="inline-flex items-center text-xs font-semibold text-polriBlue cursor-pointer">
-                                        <input type="checkbox" class="w-4 h-4 rounded text-polriBlue focus:ring-polriBlue mr-2 req-check" data-item="4"> Checklist Dokumen Ini
-                                    </label>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-start space-x-3">
+                                <div class="bg-blue-100 text-polriBlue p-2.5 rounded-lg text-sm font-bold">4</div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">Fotocopy KTP Pemohon Sah</h4>
+                                    <p class="text-xs text-slate-600 mt-0.5">Fotocopy KTP pemohon yang sah sesuai data kependudukan.</p>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Progress Bar Checklist -->
-                    <div class="mt-8 bg-blue-50 border border-blue-200 rounded-xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <div>
-                            <h4 class="font-bold text-polriBlue text-sm">Status Kelengkapan Dokumen Anda</h4>
-                            <p class="text-xs text-slate-600 mt-0.5" id="checklist-status-text">0 dari 4 dokumen telah dilengkapi.</p>
+                    <!-- KONTEN PERSYARATAN: 2. BPKB -->
+                    <div id="req-content-bpkb" class="req-service-content hidden space-y-6">
+                        <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl text-xs text-amber-950">
+                            <strong>Dasar Hukum:</strong> Perpol No. 7 Tahun 2021 tentang Registrasi dan Identifikasi Kendaraan Bermotor (Pasal BPKB Duplikat/Hilang). Berkas ini digunakan untuk penerbitan <strong>Berita Acara Pemeriksaan (BAP) Penyidik Satreskrim</strong> sebelum diterbitkan BPKB duplikat di Samsat:
                         </div>
-                        <div class="w-full sm:w-64">
-                            <div class="w-full bg-slate-200 rounded-full h-3">
-                                <div id="checklist-progress" class="bg-polriGold h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
-                            </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs">
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5"><strong class="text-amber-800 block mb-1">1. Identitas Pemilik / Kuasa</strong> KTP pemilik, NIB/NPWP badan hukum, atau Surat Kuasa bermaterai bila diwakilkan.</div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5"><strong class="text-amber-800 block mb-1">2. STPL Polri</strong> Surat Tanda Penerimaan Laporan kehilangan dari kantor Polri terdekat.</div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5"><strong class="text-amber-800 block mb-1">3. BAP Penyidik Polri</strong> Berita Acara Pemeriksaan dari Unit Reskrim Polresta Batang.</div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5"><strong class="text-amber-800 block mb-1">4. STNK Kendaraan</strong> STNK asli dan/atau fotocopy yang masih berlaku.</div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5"><strong class="text-amber-800 block mb-1">5. Bukti Pembayaran PNBP</strong> Bukti setor PNBP BPKB sesuai ketentuan yang berlaku.</div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5"><strong class="text-amber-800 block mb-1">6. Surat Pernyataan Bermaterai</strong> Pernyataan BPKB tidak terkait perkara pidana/perdata (Materai Rp 10.000).</div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5"><strong class="text-amber-800 block mb-1">7. Pengumuman Media Cetak 3x</strong> Bukti kwitansi/iklan koran terbit 3 kali berturut-turut pada media cetak beredar.</div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5"><strong class="text-amber-800 block mb-1">8. Surat Bebas Agunan Bank & Leasing</strong> Surat keterangan tidak sedang diagunkan di bank (min. 3 bank) dan leasing pembiayaan.</div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5"><strong class="text-amber-800 block mb-1">9. Hasil Cek Fisik Ranmor</strong> Berita Acara Cek Fisik Nomor Rangka & Nomor Mesin dari Samsat setempat.</div>
                         </div>
-                        <button onclick="switchTab('submission')" class="bg-polriBlue hover:bg-polriBlue-dark text-white font-semibold px-5 py-2 rounded-lg text-sm shadow transition whitespace-nowrap">
-                            Lanjut Pengajuan <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </div>
+
+                    <!-- KONTEN PERSYARATAN: 3. SERTIFIKAT TANAH -->
+                    <div id="req-content-tanah" class="req-service-content hidden space-y-6">
+                        <div class="bg-emerald-50 border-l-4 border-emerald-600 p-4 rounded-r-xl text-xs text-emerald-950">
+                            <strong>Dasar Persyaratan BPN & Satreskrim:</strong> Berdasarkan ceklis penerbitan Sertifikat Pengganti Karena Hilang di Kantor Pertanahan (BPN) Kabupaten Batang dan BAP Satreskrim:
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs">
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5"><strong class="text-emerald-800 block mb-1">1. SKPT BPN</strong> Surat Keterangan Pendaftaran Tanah resmi dari Kantor Pertanahan/BPN.</div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5"><strong class="text-emerald-800 block mb-1">2. Surat Keterangan Desa</strong> Surat Keterangan dari Kepala Desa / Kelurahan setempat lokasi tanah.</div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5"><strong class="text-emerald-800 block mb-1">3. KTP & KK Pemegang Hak</strong> Fotocopy KTP dan Kartu Keluarga pemilik hak milik tanah.</div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5"><strong class="text-emerald-800 block mb-1">4. Pernyataan Tidak Sengketa</strong> Surat Pernyataan bermaterai mengetahui Kades/Lurah bahwa tanah tidak sengketa.</div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5"><strong class="text-emerald-800 block mb-1">5. Surat Kuasa & KTP Kuasa</strong> Surat kuasa bermaterai dan fotocopy KTP penerima kuasa (jika diwakilkan).</div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5"><strong class="text-emerald-800 block mb-1">6. Keterangan Ahli Waris</strong> Surat Keterangan Ahli Waris mengetahui Kepala Desa/Lurah (apabila pemegang hak wafat).</div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5"><strong class="text-emerald-800 block mb-1">7. Surat Kematian</strong> Akta/Surat kematian dari Disdukcapil/Desa (apabila pemegang hak wafat).</div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5"><strong class="text-emerald-800 block mb-1">8. Fotocopy Sertifikat Hilang</strong> Fotocopy buku sertifikat tanah yang hilang (jika masih memiliki salinan).</div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5"><strong class="text-emerald-800 block mb-1">9. Bukti Pajak PBB / Surat Tupi</strong> Bukti lunas PBB terbaru / surat keterangan tupi pajak bila ada.</div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 flex justify-end">
+                        <button onclick="switchTab('submission')" class="bg-polriBlue hover:bg-polriBlue-dark text-white font-semibold px-6 py-2.5 rounded-xl text-xs shadow transition flex items-center gap-2">
+                            Lanjut Isi Formulir Pengajuan <i class="fa-solid fa-arrow-right"></i>
                         </button>
                     </div>
                 </div>
@@ -442,83 +546,249 @@ if ($isLoggedIn && !$isAdmin) {
                     </div>
 
                     <form id="submissionForm" onsubmit="handleSubmission(event)" class="space-y-6">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div>
-                                <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Nama Lengkap Sesuai KTP <span class="text-red-500">*</span></label>
-                                <input type="text" id="sub_name" name="sub_name" required value="<?= htmlspecialchars($userName) ?>" placeholder="Contoh: Budi Santoso" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-polriBlue font-medium">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Nomor Induk Kependudukan (NIK) <span class="text-red-500">*</span></label>
-                                <input type="text" id="sub_nik" name="sub_nik" required placeholder="3325xxxxxxxxxxxx" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-polriBlue">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Nomor WhatsApp Aktif <span class="text-red-500">*</span></label>
-                                <input type="tel" id="sub_phone" name="sub_phone" required value="<?= htmlspecialchars($userPhone) ?>" placeholder="0812xxxxxxxx" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-polriBlue font-medium">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Nomor Polisi Kendaraan <span class="text-red-500">*</span></label>
-                                <input type="text" id="sub_nopol" name="sub_nopol" required placeholder="G 1234 ABC" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm uppercase focus:outline-none focus:border-polriBlue font-mono font-bold">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Merek & Jenis Kendaraan <span class="text-red-500">*</span></label>
-                                <input type="text" id="sub_brand" name="sub_brand" required placeholder="Contoh: Honda Beat Hitam 2022" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-polriBlue">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Polsek Tempat Laporan Awal <span class="text-red-500">*</span></label>
-                                <select id="sub_polsek" name="sub_polsek" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-polriBlue">
-                                    <option value="Polsek Batang Kota">1. Polsek Batang Kota</option>
-                                    <option value="Polsek Warungasem">2. Polsek Warungasem</option>
-                                    <option value="Polsek Wonotunggal">3. Polsek Wonotunggal</option>
-                                    <option value="Polsek Bandar">4. Polsek Bandar</option>
-                                    <option value="Polsek Blado">5. Polsek Blado</option>
-                                    <option value="Polsek Reban">6. Polsek Reban</option>
-                                    <option value="Polsek Bawang">7. Polsek Bawang</option>
-                                    <option value="Polsek Tersono">8. Polsek Tersono</option>
-                                    <option value="Polsek Limpung">9. Polsek Limpung</option>
-                                    <option value="Polsek Gringsing">10. Polsek Gringsing</option>
-                                    <option value="Polsek Subah">11. Polsek Subah</option>
-                                    <option value="Polsek Tulis">12. Polsek Tulis</option>
-                                    <option value="SPKT Polresta Batang">13. SPKT Polresta Batang</option>
-                                </select>
+                        <!-- Pilihan 3 Jenis Layanan -->
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                            <label class="block text-xs font-bold uppercase text-slate-700 mb-2">Pilih Jenis Pelayanan Kehilangan <span class="text-red-500">*</span></label>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl border-2 border-polriBlue bg-white cursor-pointer transition shadow-sm service-radio-card" id="card_layanan_STNK">
+                                    <input type="radio" name="sub_jenis_layanan" value="STNK" checked onchange="handleServiceChange('STNK')" class="text-polriBlue focus:ring-polriBlue">
+                                    <div>
+                                        <strong class="text-xs text-slate-800 block"><i class="fa-solid fa-motorcycle text-polriBlue mr-1"></i> Kehilangan STNK</strong>
+                                        <span class="text-[10px] text-slate-500">4 Dokumen Ceklis</span>
+                                    </div>
+                                </label>
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-white cursor-pointer transition service-radio-card" id="card_layanan_BPKB">
+                                    <input type="radio" name="sub_jenis_layanan" value="BPKB" onchange="handleServiceChange('BPKB')" class="text-polriBlue focus:ring-polriBlue">
+                                    <div>
+                                        <strong class="text-xs text-slate-800 block"><i class="fa-solid fa-car-side text-amber-600 mr-1"></i> Kehilangan BPKB</strong>
+                                        <span class="text-[10px] text-amber-700 font-semibold">9 Dokumen + BAP</span>
+                                    </div>
+                                </label>
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-white cursor-pointer transition service-radio-card" id="card_layanan_SERTIFIKAT_TANAH">
+                                    <input type="radio" name="sub_jenis_layanan" value="SERTIFIKAT_TANAH" onchange="handleServiceChange('SERTIFIKAT_TANAH')" class="text-polriBlue focus:ring-polriBlue">
+                                    <div>
+                                        <strong class="text-xs text-slate-800 block"><i class="fa-solid fa-mountain-sun text-emerald-600 mr-1"></i> Sertifikat Tanah</strong>
+                                        <span class="text-[10px] text-emerald-700 font-semibold">9 Dokumen + BAP</span>
+                                    </div>
+                                </label>
                             </div>
                         </div>
 
-                        <!-- Bagian Upload 4 Dokumen Pelengkap -->
+                        <!-- Data Identitas Pemohon -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nama Lengkap Sesuai KTP <span class="text-red-500">*</span></label>
+                                <input type="text" id="sub_name" name="sub_name" required value="<?= htmlspecialchars($userName) ?>" placeholder="Contoh: Budi Santoso" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-polriBlue font-medium">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nomor Induk Kependudukan (NIK) <span class="text-red-500">*</span></label>
+                                <input type="text" id="sub_nik" name="sub_nik" required placeholder="3325xxxxxxxxxxxx" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-polriBlue font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nomor WhatsApp Aktif <span class="text-red-500">*</span></label>
+                                <input type="tel" id="sub_phone" name="sub_phone" required value="<?= htmlspecialchars($userPhone) ?>" placeholder="0812xxxxxxxx" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-polriBlue font-medium">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Alamat Lengkap Pemohon</label>
+                                <input type="text" id="sub_alamat" name="sub_alamat" placeholder="Contoh: RT 02 RW 03 Kauman Batang" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-polriBlue">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Polsek Tempat Laporan Awal <span class="text-red-500">*</span></label>
+                                <select id="sub_polsek" name="sub_polsek" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-polriBlue">
+                                    <option value="SPKT Polresta Batang">1. SPKT Polresta Batang</option>
+                                    <option value="Polsek Batang Kota">2. Polsek Batang Kota</option>
+                                    <option value="Polsek Warungasem">3. Polsek Warungasem</option>
+                                    <option value="Polsek Wonotunggal">4. Polsek Wonotunggal</option>
+                                    <option value="Polsek Bandar">5. Polsek Bandar</option>
+                                    <option value="Polsek Blado">6. Polsek Blado</option>
+                                    <option value="Polsek Reban">7. Polsek Reban</option>
+                                    <option value="Polsek Bawang">8. Polsek Bawang</option>
+                                    <option value="Polsek Tersono">9. Polsek Tersono</option>
+                                    <option value="Polsek Limpung">10. Polsek Limpung</option>
+                                    <option value="Polsek Gringsing">11. Polsek Gringsing</option>
+                                    <option value="Polsek Subah">12. Polsek Subah</option>
+                                    <option value="Polsek Tulis">13. Polsek Tulis</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Perkiraan Tempat Hilang (TKP)</label>
+                                <input type="text" id="sub_tkp" name="sub_tkp" placeholder="Contoh: Sekitar Jalan Jenderal Sudirman Batang" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-polriBlue">
+                            </div>
+                        </div>
+
+                        <!-- Data Khusus Kendaraan (STNK & BPKB) -->
+                        <div id="section-ranmor" class="bg-blue-50/50 p-4 rounded-2xl border border-blue-200 space-y-4">
+                            <span class="text-xs font-bold text-polriBlue flex items-center gap-1.5 uppercase">
+                                <i class="fa-solid fa-car text-polriGold"></i> Rincian Kendaraan Bermotor (STNK / BPKB)
+                            </span>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nomor Polisi (Nopol) <span class="text-red-500">*</span></label>
+                                    <input type="text" id="sub_nopol" name="sub_nopol" placeholder="G 1234 ABC" class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2 text-sm uppercase focus:outline-none focus:border-polriBlue font-mono font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Merek & Tipe <span class="text-red-500">*</span></label>
+                                    <input type="text" id="sub_brand" name="sub_brand" placeholder="Contoh: Honda Vario 160" class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-polriBlue">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Atas Nama Pemilik</label>
+                                    <input type="text" id="sub_atas_nama" name="sub_atas_nama_stnk" placeholder="Sesuai STNK / BPKB" class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-polriBlue">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nomor Rangka</label>
+                                    <input type="text" id="sub_no_rangka" name="sub_no_rangka" placeholder="MH1..." class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2 text-sm font-mono uppercase focus:outline-none focus:border-polriBlue">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nomor Mesin</label>
+                                    <input type="text" id="sub_no_mesin" name="sub_no_mesin" placeholder="JM1..." class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2 text-sm font-mono uppercase focus:outline-none focus:border-polriBlue">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Warna & Tahun</label>
+                                    <input type="text" id="sub_warna" name="sub_warna" placeholder="Hitam / 2022" class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-polriBlue">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Data Khusus Sertifikat Tanah -->
+                        <div id="section-tanah" class="hidden bg-emerald-50/50 p-4 rounded-2xl border border-emerald-200 space-y-4">
+                            <span class="text-xs font-bold text-emerald-900 flex items-center gap-1.5 uppercase">
+                                <i class="fa-solid fa-mountain-sun text-emerald-600"></i> Rincian Obyek Sertifikat Tanah
+                            </span>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nomor Sertifikat / NIB <span class="text-red-500">*</span></label>
+                                    <input type="text" id="sub_nomor_sertifikat" name="sub_nomor_sertifikat" placeholder="Contoh: SHM No. 1234 / Desa ..." class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-emerald-600 font-mono">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Atas Nama Pemegang Hak <span class="text-red-500">*</span></label>
+                                    <input type="text" id="sub_atas_nama_hak" name="sub_atas_nama_hak" placeholder="Nama pemilik di sertifikat" class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-emerald-600">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Status Hak Tanah</label>
+                                    <select id="sub_status_tanah" name="sub_status_tanah" class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-emerald-600">
+                                        <option value="Hak Milik (SHM)">1. Sertifikat Hak Milik (SHM)</option>
+                                        <option value="Hak Guna Bangunan (HGB)">2. Hak Guna Bangunan (HGB)</option>
+                                        <option value="Hak Pakai">3. Hak Pakai</option>
+                                        <option value="Letter C / Girik">4. Letter C / Girik</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Luas Tanah (m²)</label>
+                                    <input type="number" id="sub_luas_tanah" name="sub_luas_tanah" placeholder="Contoh: 350" class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-emerald-600">
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Letak / Lokasi Tanah <span class="text-red-500">*</span></label>
+                                    <input type="text" id="sub_lokasi_tanah" name="sub_lokasi_tanah" placeholder="Contoh: Desa Dracik Barat, Kec. Batang, Kab. Batang" class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-emerald-600">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bagian Upload Dokumen Dinamis Sesuai Layanan -->
                         <div class="pt-4 border-t border-slate-200 space-y-4">
                             <div>
                                 <h4 class="text-sm font-bold text-polriBlue flex items-center gap-2">
-                                    <i class="fa-solid fa-cloud-arrow-up text-polriGold"></i> Unggah Dokumen Pelengkap (Opsional / Disarankan)
+                                    <i class="fa-solid fa-cloud-arrow-up text-polriGold"></i> Unggah Dokumen Persyaratan
                                 </h4>
                                 <p class="text-xs text-slate-500 mt-0.5">Format file yang didukung: JPG, PNG, atau PDF (Ukuran maksimal 3MB per file).</p>
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">
-                                        1. Surat Kehilangan Polsek/Polres
-                                    </label>
-                                    <input type="file" name="file_polsek" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-polriBlue file:text-white hover:file:bg-polriBlue-dark cursor-pointer">
+                            <!-- Upload Berkas STNK (4 Dokumen) -->
+                            <div id="upload-group-stnk" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">1. Surat Kehilangan Polsek</label>
+                                    <input type="file" name="file_polsek" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-polriBlue file:text-white cursor-pointer">
                                 </div>
-
-                                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">
-                                        2. Bukti Siaran Kehilangan Radio
-                                    </label>
-                                    <input type="file" name="file_radio" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-polriBlue file:text-white hover:file:bg-polriBlue-dark cursor-pointer">
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">2. Bukti Siaran Radio</label>
+                                    <input type="file" name="file_radio" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-polriBlue file:text-white cursor-pointer">
                                 </div>
-
-                                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">
-                                        3. Fotocopy BPKB Kendaraan
-                                    </label>
-                                    <input type="file" name="file_bpkb" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-polriBlue file:text-white hover:file:bg-polriBlue-dark cursor-pointer">
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">3. Fotocopy BPKB Kendaraan</label>
+                                    <input type="file" name="file_bpkb" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-polriBlue file:text-white cursor-pointer">
                                 </div>
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">4. Fotocopy KTP Pemohon</label>
+                                    <input type="file" name="file_ktp" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-polriBlue file:text-white cursor-pointer">
+                                </div>
+                            </div>
 
-                                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">
-                                        4. Fotocopy KTP Pemohon Sah
-                                    </label>
-                                    <input type="file" name="file_ktp" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-polriBlue file:text-white hover:file:bg-polriBlue-dark cursor-pointer">
+                            <!-- Upload Berkas BPKB (9 Dokumen) -->
+                            <div id="upload-group-bpkb" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">1. KTP / Kuasa</label>
+                                    <input type="file" name="file_bpkb_ktp" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-[11px] file:py-1 file:px-2 file:rounded file:border-0 file:bg-amber-600 file:text-white cursor-pointer">
+                                </div>
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">2. STPL Laporan Polri</label>
+                                    <input type="file" name="file_bpkb_stpl" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-[11px] file:py-1 file:px-2 file:rounded file:border-0 file:bg-amber-600 file:text-white cursor-pointer">
+                                </div>
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">3. STNK Kendaraan</label>
+                                    <input type="file" name="file_bpkb_stnk" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-[11px] file:py-1 file:px-2 file:rounded file:border-0 file:bg-amber-600 file:text-white cursor-pointer">
+                                </div>
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">4. Bukti Setor PNBP</label>
+                                    <input type="file" name="file_bpkb_pnbp" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-[11px] file:py-1 file:px-2 file:rounded file:border-0 file:bg-amber-600 file:text-white cursor-pointer">
+                                </div>
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">5. Pernyataan Bebas Pidana/Perdata</label>
+                                    <input type="file" name="file_bpkb_pernyataan" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-[11px] file:py-1 file:px-2 file:rounded file:border-0 file:bg-amber-600 file:text-white cursor-pointer">
+                                </div>
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">6. Bukti Media Cetak/Koran 3x</label>
+                                    <input type="file" name="file_bpkb_iklan" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-[11px] file:py-1 file:px-2 file:rounded file:border-0 file:bg-amber-600 file:text-white cursor-pointer">
+                                </div>
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">7. Ket. Bebas Agunan Bank (min. 3)</label>
+                                    <input type="file" name="file_bpkb_bank" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-[11px] file:py-1 file:px-2 file:rounded file:border-0 file:bg-amber-600 file:text-white cursor-pointer">
+                                </div>
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">8. Ket. Bebas Leasing (min. 3)</label>
+                                    <input type="file" name="file_bpkb_leasing" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-[11px] file:py-1 file:px-2 file:rounded file:border-0 file:bg-amber-600 file:text-white cursor-pointer">
+                                </div>
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">9. Hasil Cek Fisik Samsat</label>
+                                    <input type="file" name="file_bpkb_cekfisik" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-[11px] file:py-1 file:px-2 file:rounded file:border-0 file:bg-amber-600 file:text-white cursor-pointer">
+                                </div>
+                            </div>
+
+                            <!-- Upload Berkas Sertifikat Tanah (9 Dokumen) -->
+                            <div id="upload-group-tanah" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">1. SKPT dari BPN</label>
+                                    <input type="file" name="file_tanah_skpt" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-[11px] file:py-1 file:px-2 file:rounded file:border-0 file:bg-emerald-600 file:text-white cursor-pointer">
+                                </div>
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">2. Ket. dari Desa Setempat</label>
+                                    <input type="file" name="file_tanah_desa" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-[11px] file:py-1 file:px-2 file:rounded file:border-0 file:bg-emerald-600 file:text-white cursor-pointer">
+                                </div>
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">3. KTP & KK Hak Milik</label>
+                                    <input type="file" name="file_tanah_ktp" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-[11px] file:py-1 file:px-2 file:rounded file:border-0 file:bg-emerald-600 file:text-white cursor-pointer">
+                                </div>
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">4. Pernyataan Tidak Sengketa</label>
+                                    <input type="file" name="file_tanah_sengketa" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-[11px] file:py-1 file:px-2 file:rounded file:border-0 file:bg-emerald-600 file:text-white cursor-pointer">
+                                </div>
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">5. Surat Kuasa & KTP Kuasa</label>
+                                    <input type="file" name="file_tanah_kuasa" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-[11px] file:py-1 file:px-2 file:rounded file:border-0 file:bg-emerald-600 file:text-white cursor-pointer">
+                                </div>
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">6. Ket. Ahli Waris (jika ada)</label>
+                                    <input type="file" name="file_tanah_waris" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-[11px] file:py-1 file:px-2 file:rounded file:border-0 file:bg-emerald-600 file:text-white cursor-pointer">
+                                </div>
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">7. Surat Kematian (jika ada)</label>
+                                    <input type="file" name="file_tanah_kematian" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-[11px] file:py-1 file:px-2 file:rounded file:border-0 file:bg-emerald-600 file:text-white cursor-pointer">
+                                </div>
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">8. Fotocopy Sertifikat Hilang</label>
+                                    <input type="file" name="file_tanah_copy" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-[11px] file:py-1 file:px-2 file:rounded file:border-0 file:bg-emerald-600 file:text-white cursor-pointer">
+                                </div>
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">9. Bukti Pajak PBB / Tupi</label>
+                                    <input type="file" name="file_tanah_pajak" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-[11px] file:py-1 file:px-2 file:rounded file:border-0 file:bg-emerald-600 file:text-white cursor-pointer">
                                 </div>
                             </div>
                         </div>
@@ -986,6 +1256,103 @@ if ($isLoggedIn && !$isAdmin) {
 
     <!-- JavaScript Dinamis & AJAX Integrasi -->
     <script>
+        // Switch Pilihan Layanan Publik & Persyaratan
+        function selectServicePublic(jenis) {
+            switchTab('requirements');
+            showReqTab(jenis);
+            // Pilih juga radio di form submission
+            const rad = document.querySelector(`input[name="sub_jenis_layanan"][value="${jenis}"]`);
+            if (rad) {
+                rad.checked = true;
+                handleServiceChange(jenis);
+            }
+        }
+
+        function showReqTab(jenis) {
+            ['stnk', 'bpkb', 'tanah'].forEach(k => {
+                const el = document.getElementById('req-content-' + k);
+                const btn = document.getElementById('btn-req-' + k);
+                if (el) el.classList.add('hidden');
+                if (btn) {
+                    btn.className = 'px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200';
+                }
+            });
+
+            if (jenis === 'STNK') {
+                document.getElementById('req-content-stnk')?.classList.remove('hidden');
+                const btn = document.getElementById('btn-req-stnk');
+                if (btn) btn.className = 'px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-polriBlue text-white shadow-sm';
+            } else if (jenis === 'BPKB') {
+                document.getElementById('req-content-bpkb')?.classList.remove('hidden');
+                const btn = document.getElementById('btn-req-bpkb');
+                if (btn) btn.className = 'px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-amber-500 text-slate-950 shadow-sm';
+            } else if (jenis === 'SERTIFIKAT_TANAH') {
+                document.getElementById('req-content-tanah')?.classList.remove('hidden');
+                const btn = document.getElementById('btn-req-tanah');
+                if (btn) btn.className = 'px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-emerald-600 text-white shadow-sm';
+            }
+        }
+
+        function handleServiceChange(jenis) {
+            // Radio card styling
+            document.querySelectorAll('.service-radio-card').forEach(card => {
+                card.classList.remove('border-2', 'border-polriBlue', 'border-amber-500', 'border-emerald-600', 'shadow-sm');
+                card.classList.add('border', 'border-slate-200');
+            });
+            const activeCard = document.getElementById('card_layanan_' + jenis);
+            if (activeCard) {
+                activeCard.classList.remove('border', 'border-slate-200');
+                if (jenis === 'STNK') activeCard.classList.add('border-2', 'border-polriBlue', 'shadow-sm');
+                if (jenis === 'BPKB') activeCard.classList.add('border-2', 'border-amber-500', 'shadow-sm');
+                if (jenis === 'SERTIFIKAT_TANAH') activeCard.classList.add('border-2', 'border-emerald-600', 'shadow-sm');
+            }
+
+            const secRanmor = document.getElementById('section-ranmor');
+            const secTanah  = document.getElementById('section-tanah');
+            const upStnk    = document.getElementById('upload-group-stnk');
+            const upBpkb    = document.getElementById('upload-group-bpkb');
+            const upTanah   = document.getElementById('upload-group-tanah');
+
+            if (jenis === 'SERTIFIKAT_TANAH') {
+                if (secRanmor) secRanmor.classList.add('hidden');
+                if (secTanah)  secTanah.classList.remove('hidden');
+                if (upStnk)    upStnk.classList.add('hidden');
+                if (upBpkb)    upBpkb.classList.add('hidden');
+                if (upTanah)   upTanah.classList.remove('hidden');
+
+                // disable required nopol/brand
+                document.getElementById('sub_nopol').required = false;
+                document.getElementById('sub_brand').required = false;
+                document.getElementById('sub_nomor_sertifikat').required = true;
+                document.getElementById('sub_atas_nama_hak').required = true;
+                document.getElementById('sub_lokasi_tanah').required = true;
+            } else if (jenis === 'BPKB') {
+                if (secRanmor) secRanmor.classList.remove('hidden');
+                if (secTanah)  secTanah.classList.add('hidden');
+                if (upStnk)    upStnk.classList.add('hidden');
+                if (upBpkb)    upBpkb.classList.remove('hidden');
+                if (upTanah)   upTanah.classList.add('hidden');
+
+                document.getElementById('sub_nopol').required = true;
+                document.getElementById('sub_brand').required = true;
+                document.getElementById('sub_nomor_sertifikat').required = false;
+                document.getElementById('sub_atas_nama_hak').required = false;
+                document.getElementById('sub_lokasi_tanah').required = false;
+            } else { // STNK
+                if (secRanmor) secRanmor.classList.remove('hidden');
+                if (secTanah)  secTanah.classList.add('hidden');
+                if (upStnk)    upStnk.classList.remove('hidden');
+                if (upBpkb)    upBpkb.classList.add('hidden');
+                if (upTanah)   upTanah.classList.add('hidden');
+
+                document.getElementById('sub_nopol').required = true;
+                document.getElementById('sub_brand').required = true;
+                document.getElementById('sub_nomor_sertifikat').required = false;
+                document.getElementById('sub_atas_nama_hak').required = false;
+                document.getElementById('sub_lokasi_tanah').required = false;
+            }
+        }
+
         // Switch Tab Public
         function switchTab(tabId) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));

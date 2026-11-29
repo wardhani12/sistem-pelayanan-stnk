@@ -36,18 +36,21 @@ CREATE TABLE `users` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------
--- 3. Tabel Pengajuan Berkas Surat Kehilangan STNK
+-- 3. Tabel Pengajuan Berkas Surat Kehilangan & BAP (STNK, BPKB, Sertifikat Tanah)
 -- ----------------------------------------------------------
 DROP TABLE IF EXISTS `pengajuan`;
 CREATE TABLE `pengajuan` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `nomor_verifikasi` VARCHAR(30) NOT NULL UNIQUE,
+    `jenis_layanan` ENUM('STNK', 'BPKB', 'SERTIFIKAT_TANAH') NOT NULL DEFAULT 'STNK',
     `nama` VARCHAR(100) NOT NULL,
     `nik` VARCHAR(20) NOT NULL,
     `no_hp` VARCHAR(20) NOT NULL,
-    `nopol` VARCHAR(20) NOT NULL,
-    `merek` VARCHAR(100) NOT NULL,
+    `nopol` VARCHAR(20) NULL,
+    `merek` VARCHAR(100) NULL,
     `polsek_pengantar` VARCHAR(100) NOT NULL,
+    
+    -- Dokumen Berkas Kehilangan STNK (Existing)
     `file_polsek` VARCHAR(255) NULL,
     `file_radio` VARCHAR(255) NULL,
     `file_bpkb` VARCHAR(255) NULL,
@@ -56,27 +59,88 @@ CREATE TABLE `pengajuan` (
     `check_radio` TINYINT(1) NOT NULL DEFAULT 0,
     `check_bpkb` TINYINT(1) NOT NULL DEFAULT 0,
     `check_ktp` TINYINT(1) NOT NULL DEFAULT 0,
-    `status_verifikasi` ENUM('Menunggu Verifikasi', 'Diverifikasi/Selesai', 'Perlu Perbaikan') NOT NULL DEFAULT 'Menunggu Verifikasi',
+
+    -- Dokumen Berkas Kehilangan BPKB (Perpol No. 7 Tahun 2021)
+    `file_laporan_polisi` VARCHAR(255) NULL,
+    `file_pnbp` VARCHAR(255) NULL,
+    `file_pernyataan_materai` VARCHAR(255) NULL,
+    `file_koran` VARCHAR(255) NULL,
+    `file_bank` VARCHAR(255) NULL,
+    `file_leasing` VARCHAR(255) NULL,
+    `file_cek_fisik` VARCHAR(255) NULL,
+    `file_stnk` VARCHAR(255) NULL,
+
+    -- Dokumen Berkas Kehilangan Sertifikat Tanah
+    `file_skpt` VARCHAR(255) NULL,
+    `file_keterangan_desa` VARCHAR(255) NULL,
+    `file_ktp_kk` VARCHAR(255) NULL,
+    `file_pernyataan_tidak_sengketa` VARCHAR(255) NULL,
+    `file_kuasa` VARCHAR(255) NULL,
+    `file_ahli_waris` VARCHAR(255) NULL,
+    `file_kematian` VARCHAR(255) NULL,
+    `file_fc_sertifikat` VARCHAR(255) NULL,
+    `file_pajak` VARCHAR(255) NULL,
+
+    -- Rincian Tanah / Hak Milik
+    `nomor_sertifikat` VARCHAR(100) NULL,
+    `luas_tanah` VARCHAR(50) NULL,
+    `lokasi_tanah` TEXT NULL,
+    `atas_nama_hak` VARCHAR(100) NULL,
+    `status_tanah` VARCHAR(50) NULL DEFAULT 'Hak Milik (SHM)',
+
+    -- Checklist Dokumen Fleksibel (JSON)
+    `checklist_dokumen` TEXT NULL,
+
+    -- Status & Alur Pelayanan
+    `status_verifikasi` VARCHAR(50) NOT NULL DEFAULT 'Menunggu Verifikasi',
     `catatan_perbaikan` TEXT NULL,
     `jadwal_pengambilan` VARCHAR(120) NULL,
     `nomor_tiket` VARCHAR(50) NULL,
     `nomor_surat_resmi` VARCHAR(100) NULL,
+
+    -- Rincian Ranmor (STNK / BPKB)
     `no_rangka` VARCHAR(100) NULL,
     `no_mesin` VARCHAR(100) NULL,
     `warna` VARCHAR(50) NULL,
     `tahun_kendaraan` VARCHAR(10) NULL,
     `atas_nama_stnk` VARCHAR(100) NULL,
+
+    -- Data Pemohon & Domisili
     `alamat_pemohon` TEXT NULL,
     `pekerjaan` VARCHAR(100) NULL,
     `tempat_lahir` VARCHAR(100) NULL,
     `tanggal_lahir` DATE NULL,
     `tkp_kehilangan` VARCHAR(255) NULL,
+
+    -- Data BAP (Berita Acara Pemeriksaan) Resmi POLRI
+    `nomor_bap` VARCHAR(100) NULL,
+    `jadwal_bap` VARCHAR(120) NULL,
+    `ruang_bap` VARCHAR(100) NULL DEFAULT 'Ruang Pemeriksaan Satreskrim Polresta Batang',
+    `bap_saksi_nama` VARCHAR(100) NULL,
+    `bap_saksi_nik` VARCHAR(50) NULL,
+    `bap_saksi_pekerjaan` VARCHAR(100) NULL,
+    `bap_saksi_alamat` TEXT NULL,
+    `bap_waktu_kehilangan` VARCHAR(100) NULL,
+    `bap_tempat_kehilangan` VARCHAR(255) NULL,
+    `bap_kronologi` TEXT NULL,
+    `bap_keterangan_tambahan` TEXT NULL,
+    `bap_status_jaminan` VARCHAR(100) NULL DEFAULT 'Tidak Pernah Diagunkan / Dijaminkan di Bank atau Lembaga Pembiayaan',
+    `bap_status_sengketa` VARCHAR(100) NULL DEFAULT 'Tidak Dalam Status Sengketa Kepemilikan Maupun Pidana/Perdata',
+    `bap_saksi1` VARCHAR(100) NULL,
+    `bap_saksi2` VARCHAR(100) NULL,
+    `bap_tanggal` DATE NULL,
+
+    -- Pejabat Penyidik & Kasat Reskrim
     `nama_penyidik` VARCHAR(100) NULL DEFAULT 'SUPRIYANTO, S.H.',
     `pangkat_penyidik` VARCHAR(100) NULL DEFAULT 'AIPTU',
     `nrp_penyidik` VARCHAR(50) NULL DEFAULT 'NRP 78100523',
+    `bap_penyidik_jabatan` VARCHAR(100) NULL DEFAULT 'Penyidik Pembantu Satreskrim',
+    `bap_kasat_nama` VARCHAR(100) NULL DEFAULT 'KASAT RESKRIM POLRESTA BATANG',
+
     `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
     `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX `idx_nomor_verifikasi` (`nomor_verifikasi`),
+    INDEX `idx_jenis_layanan` (`jenis_layanan`),
     INDEX `idx_no_hp` (`no_hp`),
     INDEX `idx_status` (`status_verifikasi`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

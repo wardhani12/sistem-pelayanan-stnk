@@ -9,27 +9,48 @@ requireAdminLogin();
 // Ambil Statistik dari Database
 $totalPengajuan = $pdo->query("SELECT COUNT(*) FROM `pengajuan`")->fetchColumn();
 $totalPending   = $pdo->query("SELECT COUNT(*) FROM `pengajuan` WHERE status_verifikasi = 'Menunggu Verifikasi'")->fetchColumn();
-$totalDone      = $pdo->query("SELECT COUNT(*) FROM `pengajuan` WHERE status_verifikasi = 'Diverifikasi/Selesai'")->fetchColumn();
+$totalDone      = $pdo->query("SELECT COUNT(*) FROM `pengajuan` WHERE status_verifikasi IN ('Diverifikasi/Selesai', 'Terverifikasi / Siap BAP', 'Selesai')")->fetchColumn();
 $totalPerbaikan = $pdo->query("SELECT COUNT(*) FROM `pengajuan` WHERE status_verifikasi = 'Perlu Perbaikan'")->fetchColumn();
 
+// Statistik per jenis layanan
+$totalSTNK  = $pdo->query("SELECT COUNT(*) FROM `pengajuan` WHERE jenis_layanan = 'STNK' OR jenis_layanan IS NULL")->fetchColumn();
+$totalBPKB  = $pdo->query("SELECT COUNT(*) FROM `pengajuan` WHERE jenis_layanan = 'BPKB'")->fetchColumn();
+$totalTanah = $pdo->query("SELECT COUNT(*) FROM `pengajuan` WHERE jenis_layanan = 'SERTIFIKAT_TANAH'")->fetchColumn();
+
 // Filter & Pencarian
-$filterStatus = clean_input($_GET['status'] ?? '');
-$search       = clean_input($_GET['search'] ?? '');
+$filterStatus  = clean_input($_GET['status'] ?? '');
+$filterLayanan = clean_input($_GET['layanan'] ?? '');
+$search        = clean_input($_GET['search'] ?? '');
 
 $sql = "SELECT * FROM `pengajuan` WHERE 1=1";
 $params = [];
 
 if (!empty($filterStatus)) {
-    $sql .= " AND status_verifikasi = :status";
-    $params['status'] = $filterStatus;
+    if ($filterStatus === 'Diverifikasi/Selesai') {
+        $sql .= " AND status_verifikasi IN ('Diverifikasi/Selesai', 'Terverifikasi / Siap BAP', 'Selesai')";
+    } else {
+        $sql .= " AND status_verifikasi = :status";
+        $params['status'] = $filterStatus;
+    }
+}
+
+if (!empty($filterLayanan)) {
+    if ($filterLayanan === 'STNK') {
+        $sql .= " AND (jenis_layanan = 'STNK' OR jenis_layanan IS NULL)";
+    } else {
+        $sql .= " AND jenis_layanan = :layanan";
+        $params['layanan'] = $filterLayanan;
+    }
 }
 
 if (!empty($search)) {
-    $sql .= " AND (nomor_verifikasi LIKE :s1 OR nama LIKE :s2 OR nopol LIKE :s3 OR no_hp LIKE :s4)";
+    $sql .= " AND (nomor_verifikasi LIKE :s1 OR nama LIKE :s2 OR nopol LIKE :s3 OR no_hp LIKE :s4 OR nomor_sertifikat LIKE :s5 OR lokasi_tanah LIKE :s6)";
     $params['s1'] = "%{$search}%";
     $params['s2'] = "%{$search}%";
     $params['s3'] = "%{$search}%";
     $params['s4'] = "%{$search}%";
+    $params['s5'] = "%{$search}%";
+    $params['s6'] = "%{$search}%";
 }
 
 $sql .= " ORDER BY id DESC";
@@ -172,39 +193,64 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
             </div>
         </div>
 
-        <!-- Filter & Search Toolbar -->
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row items-center justify-between gap-4">
-            <!-- Filter Tabs -->
-            <div class="flex flex-wrap gap-2 w-full md:w-auto">
-                <a href="dashboard_admin.php" class="px-3.5 py-2 rounded-xl text-xs font-bold transition <?= empty($filterStatus) ? 'bg-polriBlue text-white shadow' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' ?>">
-                    Semua (<?= $totalPengajuan ?>)
+        <!-- Filter Toolbar: Status & Jenis Layanan -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+            <!-- Row 1: Filter Jenis Layanan -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold uppercase text-slate-500"><i class="fa-solid fa-layer-group mr-1 text-polriBlue"></i> Layanan:</span>
+                    <div class="flex flex-wrap gap-1.5">
+                        <a href="dashboard_admin.php<?= !empty($filterStatus) ? '?status=' . urlencode($filterStatus) : '' ?>" class="px-3 py-1.5 rounded-lg text-xs font-bold transition <?= empty($filterLayanan) ? 'bg-polriBlue text-white shadow' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' ?>">
+                            Semua Layanan (<?= $totalPengajuan ?>)
+                        </a>
+                        <a href="dashboard_admin.php?layanan=STNK<?= !empty($filterStatus) ? '&status=' . urlencode($filterStatus) : '' ?>" class="px-3 py-1.5 rounded-lg text-xs font-bold transition <?= $filterLayanan === 'STNK' ? 'bg-blue-600 text-white shadow' : 'bg-blue-50 text-blue-700 hover:bg-blue-100' ?>">
+                            <i class="fa-solid fa-motorcycle mr-1"></i> STNK (<?= $totalSTNK ?>)
+                        </a>
+                        <a href="dashboard_admin.php?layanan=BPKB<?= !empty($filterStatus) ? '&status=' . urlencode($filterStatus) : '' ?>" class="px-3 py-1.5 rounded-lg text-xs font-bold transition <?= $filterLayanan === 'BPKB' ? 'bg-amber-500 text-slate-950 shadow' : 'bg-amber-50 text-amber-800 hover:bg-amber-100' ?>">
+                            <i class="fa-solid fa-car-side mr-1"></i> BPKB (<?= $totalBPKB ?>)
+                        </a>
+                        <a href="dashboard_admin.php?layanan=SERTIFIKAT_TANAH<?= !empty($filterStatus) ? '&status=' . urlencode($filterStatus) : '' ?>" class="px-3 py-1.5 rounded-lg text-xs font-bold transition <?= $filterLayanan === 'SERTIFIKAT_TANAH' ? 'bg-emerald-600 text-white shadow' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100' ?>">
+                            <i class="fa-solid fa-mountain-sun mr-1"></i> Sertifikat Tanah (<?= $totalTanah ?>)
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Search Form -->
+                <form method="GET" action="dashboard_admin.php" class="flex gap-2 w-full sm:w-auto">
+                    <?php if (!empty($filterStatus)): ?>
+                        <input type="hidden" name="status" value="<?= htmlspecialchars($filterStatus) ?>">
+                    <?php endif; ?>
+                    <?php if (!empty($filterLayanan)): ?>
+                        <input type="hidden" name="layanan" value="<?= htmlspecialchars($filterLayanan) ?>">
+                    <?php endif; ?>
+                    <input type="text" name="search" value="<?= htmlspecialchars($search) ?>" placeholder="Cari Kode, Nama, Nopol, Sertifikat..." class="bg-slate-50 border border-slate-300 rounded-xl px-4 py-1.5 text-xs focus:outline-none focus:border-polriBlue w-full sm:w-64">
+                    <button type="submit" class="bg-polriBlue hover:bg-polriBlue-dark text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition shadow-sm">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                    <?php if (!empty($search)): ?>
+                        <a href="dashboard_admin.php<?= !empty($filterStatus) ? '?status=' . urlencode($filterStatus) : '' ?><?= !empty($filterLayanan) ? '&layanan=' . urlencode($filterLayanan) : '' ?>" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-1.5 rounded-xl text-xs flex items-center justify-center transition">
+                            <i class="fa-solid fa-xmark"></i>
+                        </a>
+                    <?php endif; ?>
+                </form>
+            </div>
+
+            <!-- Row 2: Filter Status -->
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold uppercase text-slate-500"><i class="fa-solid fa-filter mr-1 text-polriGold"></i> Status:</span>
+                <a href="dashboard_admin.php<?= !empty($filterLayanan) ? '?layanan=' . urlencode($filterLayanan) : '' ?>" class="px-3 py-1 rounded-lg text-xs font-semibold transition <?= empty($filterStatus) ? 'bg-polriBlue text-white shadow' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' ?>">
+                    Semua Status
                 </a>
-                <a href="dashboard_admin.php?status=<?= urlencode('Menunggu Verifikasi') ?>" class="px-3.5 py-2 rounded-xl text-xs font-bold transition <?= $filterStatus === 'Menunggu Verifikasi' ? 'bg-amber-500 text-white shadow' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' ?>">
+                <a href="dashboard_admin.php?status=<?= urlencode('Menunggu Verifikasi') ?><?= !empty($filterLayanan) ? '&layanan=' . urlencode($filterLayanan) : '' ?>" class="px-3 py-1 rounded-lg text-xs font-semibold transition <?= $filterStatus === 'Menunggu Verifikasi' ? 'bg-amber-500 text-white shadow' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' ?>">
                     Menunggu (<?= $totalPending ?>)
                 </a>
-                <a href="dashboard_admin.php?status=<?= urlencode('Diverifikasi/Selesai') ?>" class="px-3.5 py-2 rounded-xl text-xs font-bold transition <?= $filterStatus === 'Diverifikasi/Selesai' ? 'bg-emerald-600 text-white shadow' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' ?>">
-                    Diverifikasi (<?= $totalDone ?>)
+                <a href="dashboard_admin.php?status=<?= urlencode('Diverifikasi/Selesai') ?><?= !empty($filterLayanan) ? '&layanan=' . urlencode($filterLayanan) : '' ?>" class="px-3 py-1 rounded-lg text-xs font-semibold transition <?= $filterStatus === 'Diverifikasi/Selesai' ? 'bg-emerald-600 text-white shadow' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' ?>">
+                    Diverifikasi / Siap BAP (<?= $totalDone ?>)
                 </a>
-                <a href="dashboard_admin.php?status=<?= urlencode('Perlu Perbaikan') ?>" class="px-3.5 py-2 rounded-xl text-xs font-bold transition <?= $filterStatus === 'Perlu Perbaikan' ? 'bg-rose-600 text-white shadow' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' ?>">
+                <a href="dashboard_admin.php?status=<?= urlencode('Perlu Perbaikan') ?><?= !empty($filterLayanan) ? '&layanan=' . urlencode($filterLayanan) : '' ?>" class="px-3 py-1 rounded-lg text-xs font-semibold transition <?= $filterStatus === 'Perlu Perbaikan' ? 'bg-rose-600 text-white shadow' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' ?>">
                     Perlu Perbaikan (<?= $totalPerbaikan ?>)
                 </a>
             </div>
-
-            <!-- Search Form -->
-            <form method="GET" action="dashboard_admin.php" class="flex gap-2 w-full md:w-auto">
-                <?php if (!empty($filterStatus)): ?>
-                    <input type="hidden" name="status" value="<?= htmlspecialchars($filterStatus) ?>">
-                <?php endif; ?>
-                <input type="text" name="search" value="<?= htmlspecialchars($search) ?>" placeholder="Cari Kode, Nama, Nopol..." class="bg-slate-50 border border-slate-300 rounded-xl px-4 py-2 text-xs focus:outline-none focus:border-polriBlue w-full sm:w-60">
-                <button type="submit" class="bg-polriBlue hover:bg-polriBlue-dark text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                </button>
-                <?php if (!empty($search)): ?>
-                    <a href="dashboard_admin.php<?= !empty($filterStatus) ? '?status=' . urlencode($filterStatus) : '' ?>" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-2 rounded-xl text-xs flex items-center justify-center transition">
-                        <i class="fa-solid fa-xmark"></i>
-                    </a>
-                <?php endif; ?>
-            </form>
         </div>
 
         <!-- Tabel Data Pengajuan Masuk -->
@@ -220,13 +266,13 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="bg-slate-100 text-slate-600 uppercase tracking-wider border-b border-slate-200">
-                            <th class="p-4 font-bold">No. Verifikasi</th>
+                            <th class="p-4 font-bold">Layanan & No. Verif</th>
                             <th class="p-4 font-bold">Pemohon & Kontak</th>
-                            <th class="p-4 font-bold">Kendaraan & Nopol</th>
+                            <th class="p-4 font-bold">Obyek / Dokumen Hilang</th>
                             <th class="p-4 font-bold">Polsek Awal</th>
                             <th class="p-4 font-bold">Status Verifikasi</th>
-                            <th class="p-4 font-bold">Jadwal / Catatan</th>
-                            <th class="p-4 font-bold text-center">Aksi Petugas</th>
+                            <th class="p-4 font-bold">Jadwal Pengambilan / BAP</th>
+                            <th class="p-4 font-bold text-center">Aksi Petugas Satreskrim</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-200" id="adminTableBody">
@@ -240,29 +286,30 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
                         <?php else: ?>
                             <?php foreach ($daftarPengajuan as $row): ?>
                                 <?php
-                                    // Status Badge styling
-                                    $badgeClass = 'bg-amber-100 text-amber-800 border-amber-300';
-                                    $iconStatus = 'fa-clock-rotate-left';
-                                    if ($row['status_verifikasi'] === 'Diverifikasi/Selesai') {
-                                        $badgeClass = 'bg-emerald-100 text-emerald-800 border-emerald-300';
-                                        $iconStatus = 'fa-circle-check';
-                                    } elseif ($row['status_verifikasi'] === 'Perlu Perbaikan') {
-                                        $badgeClass = 'bg-rose-100 text-rose-800 border-rose-300';
-                                        $iconStatus = 'fa-triangle-exclamation';
-                                    }
+                                    $jenisLayanan = $row['jenis_layanan'] ?? 'STNK';
+                                    $isTanah = ($jenisLayanan === 'SERTIFIKAT_TANAH');
+                                    $isBpkb  = ($jenisLayanan === 'BPKB');
 
-                                    // Format no HP untuk link WhatsApp
+                                    // Badge Status
+                                    $statusBadge = getStatusBadge($row['status_verifikasi']);
+                                    $serviceBadge = getServiceBadge($jenisLayanan);
+
+                                    // Format no HP untuk WhatsApp
                                     $waNumber = preg_replace('/^0/', '62', preg_replace('/[^0-9]/', '', $row['no_hp']));
-                                    $waText = "Halo {$row['nama']}, kami dari Satreskrim Polresta Batang menginformasikan berkas permohonan surat kehilangan STNK Anda (No. Verifikasi: {$row['nomor_verifikasi']}). Status saat ini: {$row['status_verifikasi']}.";
-                                    if ($row['status_verifikasi'] === 'Diverifikasi/Selesai' && !empty($row['jadwal_pengambilan'])) {
-                                        $waText .= " Jadwal pengambilan surat: {$row['jadwal_pengambilan']}. Tiket: {$row['nomor_tiket']}.";
-                                    } elseif ($row['status_verifikasi'] === 'Perlu Perbaikan' && !empty($row['catatan_perbaikan'])) {
-                                        $waText .= " Catatan perbaikan: {$row['catatan_perbaikan']}.";
+                                    $waText = "Halo {$row['nama']}, kami dari Satreskrim Polresta Batang menginformasikan perkembangan berkas permohonan surat kehilangan {$jenisLayanan} Anda (No. Verifikasi: {$row['nomor_verifikasi']}). Status saat ini: {$row['status_verifikasi']}.";
+                                    if (!empty($row['jadwal_bap'])) {
+                                        $waText .= " Jadwal BAP di Satreskrim: {$row['jadwal_bap']} di {$row['ruang_bap']}.";
+                                    } elseif (!empty($row['jadwal_pengambilan'])) {
+                                        $waText .= " Jadwal pengambilan surat: {$row['jadwal_pengambilan']}.";
+                                    }
+                                    if (!empty($row['catatan_perbaikan'])) {
+                                        $waText .= " Catatan perbaikan berkas: {$row['catatan_perbaikan']}.";
                                     }
                                 ?>
                                 <tr class="hover:bg-slate-50 transition" id="row-<?= $row['id'] ?>">
                                     <td class="p-4 font-mono font-bold text-polriBlue">
-                                        <?= htmlspecialchars($row['nomor_verifikasi']) ?>
+                                        <div class="mb-1"><?= $serviceBadge ?></div>
+                                        <span class="text-sm"><?= htmlspecialchars($row['nomor_verifikasi']) ?></span>
                                         <span class="block text-[10px] text-slate-400 font-sans font-normal mt-0.5">
                                             <?= date('d/m/Y H:i', strtotime($row['created_at'])) ?>
                                         </span>
@@ -273,24 +320,21 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
                                         <span class="text-slate-500 text-[11px] inline-flex items-center gap-1 mt-0.5">
                                             <i class="fa-brands fa-whatsapp text-emerald-600"></i> <?= htmlspecialchars($row['no_hp']) ?>
                                         </span>
-                                        <?php
-                                            $upCount = (!empty($row['file_polsek'])?1:0) + (!empty($row['file_radio'])?1:0) + (!empty($row['file_bpkb'])?1:0) + (!empty($row['file_ktp'])?1:0);
-                                            $chkCount = (int)($row['check_polsek']??0) + (int)($row['check_radio']??0) + (int)($row['check_bpkb']??0) + (int)($row['check_ktp']??0);
-                                        ?>
-                                        <div class="mt-1 flex items-center gap-1.5">
-                                            <span class="text-[10px] bg-blue-50 text-polriBlue px-2 py-0.5 rounded border border-blue-200 font-semibold" title="Jumlah berkas diunggah online">
-                                                <i class="fa-solid fa-paperclip"></i> File: <?= $upCount ?>/4
-                                            </span>
-                                            <span class="text-[10px] <?= $chkCount === 4 ? 'bg-emerald-50 text-emerald-700 border-emerald-300' : 'bg-amber-50 text-amber-700 border-amber-300' ?> px-2 py-0.5 rounded border font-semibold" title="Kelengkapan checklist verifikasi admin">
-                                                <i class="fa-solid fa-check"></i> Sesuai: <?= $chkCount ?>/4
-                                            </span>
-                                        </div>
                                     </td>
                                     <td class="p-4">
-                                        <span class="font-mono font-extrabold text-slate-800 bg-slate-100 px-2 py-0.5 rounded border border-slate-300 text-xs">
-                                            <?= htmlspecialchars($row['nopol']) ?>
-                                        </span>
-                                        <span class="text-slate-600 text-xs block mt-1"><?= htmlspecialchars($row['merek']) ?></span>
+                                        <?php if ($isTanah): ?>
+                                            <span class="font-mono font-extrabold text-emerald-900 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-300 text-xs block mb-1">
+                                                <?= htmlspecialchars($row['nomor_sertifikat'] ?: 'Sertifikat Tanah') ?>
+                                            </span>
+                                            <span class="text-slate-700 text-xs font-semibold block">A.N: <?= htmlspecialchars($row['atas_nama_hak'] ?: $row['nama']) ?></span>
+                                            <span class="text-slate-500 text-[11px] block"><?= htmlspecialchars($row['lokasi_tanah'] ?: '-') ?> (<?= htmlspecialchars($row['luas_tanah'] ? $row['luas_tanah'].' m²' : '-') ?>)</span>
+                                        <?php else: ?>
+                                            <span class="font-mono font-extrabold text-slate-800 bg-slate-100 px-2 py-0.5 rounded border border-slate-300 text-xs">
+                                                <?= htmlspecialchars($row['nopol'] ?: '-') ?>
+                                            </span>
+                                            <span class="text-slate-600 text-xs block mt-1"><?= htmlspecialchars($row['merek'] ?: '-') ?></span>
+                                            <span class="text-slate-400 text-[11px] block">A.N: <?= htmlspecialchars($row['atas_nama_stnk'] ?: $row['nama']) ?></span>
+                                        <?php endif; ?>
                                     </td>
                                     <td class="p-4 text-slate-700">
                                         <span class="bg-blue-50 text-polriBlue px-2 py-1 rounded text-[11px] font-medium border border-blue-100">
@@ -298,15 +342,20 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
                                         </span>
                                     </td>
                                     <td class="p-4">
-                                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border inline-flex items-center gap-1 <?= $badgeClass ?>">
-                                            <i class="fa-solid <?= $iconStatus ?>"></i> <?= htmlspecialchars($row['status_verifikasi']) ?>
-                                        </span>
+                                        <?= $statusBadge ?>
                                     </td>
                                     <td class="p-4 max-w-xs">
-                                        <?php if ($row['status_verifikasi'] === 'Diverifikasi/Selesai'): ?>
+                                        <?php if (!empty($row['jadwal_bap']) && ($row['status_verifikasi'] === 'Terverifikasi / Siap BAP' || $row['status_verifikasi'] === 'Diverifikasi/Selesai' || $row['status_verifikasi'] === 'Selesai')): ?>
+                                            <div class="text-indigo-800 bg-indigo-50 p-2 rounded-lg border border-indigo-200 text-[11px]">
+                                                <i class="fa-solid fa-calendar-check mr-1 text-indigo-600"></i>
+                                                <strong>Jadwal BAP:</strong><br>
+                                                <span><?= date('d/m/Y H:i', strtotime($row['jadwal_bap'])) ?> WIB</span>
+                                                <span class="block text-[10px] text-indigo-700 mt-0.5"><?= htmlspecialchars($row['ruang_bap'] ?? 'Ruang Satreskrim') ?></span>
+                                            </div>
+                                        <?php elseif (!empty($row['jadwal_pengambilan'])): ?>
                                             <div class="text-emerald-700 text-[11px]">
                                                 <i class="fa-regular fa-calendar-check mr-1"></i>
-                                                <strong><?= htmlspecialchars($row['jadwal_pengambilan'] ?: 'Siap Diambil di Satreskrim') ?></strong>
+                                                <strong><?= htmlspecialchars($row['jadwal_pengambilan']) ?></strong>
                                                 <span class="block text-[10px] text-slate-500 mt-0.5 font-mono">Tiket: <?= htmlspecialchars($row['nomor_tiket'] ?? '-') ?></span>
                                             </div>
                                         <?php elseif ($row['status_verifikasi'] === 'Perlu Perbaikan'): ?>
@@ -319,32 +368,34 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
                                         <?php endif; ?>
                                     </td>
                                     <td class="p-4 text-center">
-                                        <div class="flex flex-col sm:flex-row items-center justify-center gap-1.5">
+                                        <div class="flex flex-col sm:flex-row items-center justify-center gap-1.5 flex-wrap">
                                             <!-- Tombol Verifikasi & Jadwal -->
                                             <button type="button" 
                                                 onclick="openStatusModal(<?= $row['id'] ?>)" 
                                                 class="w-full sm:w-auto bg-polriBlue hover:bg-polriBlue-dark text-white px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition flex items-center justify-center gap-1 shadow-sm">
-                                                <i class="fa-solid fa-clipboard-check"></i> Verifikasi / Jadwal
+                                                <i class="fa-solid fa-clipboard-check"></i> Verifikasi
                                             </button>
 
-                                            <!-- Tombol Form & Cetak Surat Kehilangan Resmi Satreskrim -->
-                                            <button type="button" 
-                                                onclick="openSuratModal(<?= $row['id'] ?>)" 
-                                                class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 shadow-sm" title="Buka form & cetak Surat Kehilangan resmi">
-                                                <i class="fa-solid fa-print"></i> Cetak Surat
-                                            </button>
-
-                                            <!-- Tombol Edit Data Pengajuan -->
-                                            <button type="button" 
-                                                onclick="openEditModal(<?= $row['id'] ?>)" 
-                                                class="w-full sm:w-auto bg-amber-500 hover:bg-amber-600 text-slate-900 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition flex items-center justify-center gap-1 shadow-sm" title="Koreksi data pemohon jika ada salah ketik">
-                                                <i class="fa-solid fa-pen-to-square"></i> Edit
-                                            </button>
+                                            <?php if ($jenisLayanan === 'STNK'): ?>
+                                                <!-- STNK: Cetak Surat SKTLK -->
+                                                <button type="button" 
+                                                    onclick="openSuratModal(<?= $row['id'] ?>)" 
+                                                    class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 shadow-sm" title="Buka form & cetak SKTLK STNK">
+                                                    <i class="fa-solid fa-print"></i> Cetak SKTLK
+                                                </button>
+                                            <?php else: ?>
+                                                <!-- BPKB & TANAH: Form BAP & Cetak BAP -->
+                                                <button type="button" 
+                                                    onclick="openBapModal(<?= $row['id'] ?>)" 
+                                                    class="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 shadow-sm" title="Isi keterangan & cetak Berita Acara Pemeriksaan (BAP)">
+                                                    <i class="fa-solid fa-file-signature"></i> Isi / Cetak BAP
+                                                </button>
+                                            <?php endif; ?>
 
                                             <!-- Tombol WhatsApp Pelapor -->
                                             <a href="https://wa.me/<?= $waNumber ?>?text=<?= rawurlencode($waText) ?>" 
                                                 target="_blank" 
-                                                class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition flex items-center justify-center gap-1 shadow-sm">
+                                                class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-1.5 rounded-lg text-[11px] font-semibold transition flex items-center justify-center gap-1 shadow-sm">
                                                 <i class="fa-brands fa-whatsapp"></i> WA
                                             </a>
 
@@ -450,61 +501,42 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
                         <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Status Verifikasi <span class="text-red-500">*</span></label>
                         <select id="modal_status_val" onchange="toggleStatusInputs()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:border-polriBlue">
                             <option value="Menunggu Verifikasi">Menunggu Verifikasi (Pending)</option>
-                            <option value="Diverifikasi/Selesai">Diverifikasi / Selesai (Siap Diambil)</option>
+                            <option value="Terverifikasi / Siap BAP">Terverifikasi / Siap BAP (Satreskrim)</option>
+                            <option value="Diverifikasi/Selesai">Diverifikasi / Siap Diambil (STNK Selesai)</option>
                             <option value="Perlu Perbaikan">Perlu Perbaikan (Dokumen Salah/Kurang)</option>
+                            <option value="Selesai">Selesai (Pelayanan Tuntas)</option>
                         </select>
                     </div>
 
-                    <!-- Checklist 4 Dokumen Kelengkapan dari Masyarakat -->
+                    <!-- Checklist Berkas Dinamis Sesuai Jenis Layanan -->
                     <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50 space-y-2.5">
                         <div class="flex items-center justify-between pb-1 border-b border-slate-200">
                             <label class="block text-xs font-bold uppercase text-slate-700">
-                                <i class="fa-solid fa-list-check text-polriBlue mr-1"></i> Checklist Kelengkapan Dokumen (Admin)
+                                <i class="fa-solid fa-list-check text-polriBlue mr-1"></i> Verifikasi Kelengkapan Persyaratan (<span id="modal_layanan_badge_text">STNK</span>)
                             </label>
-                            <button type="button" onclick="checkAllDocs(true)" class="text-[10px] text-blue-600 hover:underline font-semibold">Tandai Semua Sesuai</button>
+                            <button type="button" onclick="checkAllDynamicDocs(true)" class="text-[10px] text-blue-600 hover:underline font-semibold">Tandai Semua Sesuai</button>
                         </div>
 
-                        <!-- Dokumen 1: Surat Polsek -->
-                        <div class="flex items-center justify-between bg-white p-2.5 rounded-lg border border-slate-200 text-xs">
-                            <div class="flex items-center gap-2.5">
-                                <input type="checkbox" id="chk_polsek" class="w-4 h-4 rounded text-polriBlue focus:ring-polriBlue cursor-pointer">
-                                <div>
-                                    <label for="chk_polsek" class="font-bold text-slate-800 cursor-pointer block text-xs">1. Surat Kehilangan Polsek</label>
-                                    <span id="file_link_polsek" class="text-[11px] text-slate-500 block"></span>
-                                </div>
+                        <!-- Container Checklist Item Dinamis via JS -->
+                        <div id="dynamic_checklist_container" class="space-y-2 text-xs max-h-56 overflow-y-auto pr-1">
+                            <!-- Diisi oleh JS openStatusModal -->
+                        </div>
+                    </div>
+
+                    <!-- Input Khusus Jadwal BAP (Untuk BPKB & Sertifikat Tanah) -->
+                    <div id="field_jadwal_bap" class="hidden space-y-2 bg-indigo-50 border border-indigo-200 p-3.5 rounded-xl">
+                        <label class="block text-xs font-bold uppercase text-indigo-900">
+                            <i class="fa-solid fa-calendar-check mr-1 text-indigo-700"></i> Jadwal Pemeriksaan / BAP di Satreskrim
+                        </label>
+                        <p class="text-[11px] text-slate-600">Jadwal pemeriksaan resmi yang akan diterima masyarakat untuk hadir di kantor Satreskrim Polresta Batang.</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-1">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Waktu Jadwal BAP</label>
+                                <input type="datetime-local" id="modal_jadwal_bap_val" class="w-full bg-white border border-indigo-300 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-indigo-600 font-semibold text-slate-800">
                             </div>
-                        </div>
-
-                        <!-- Dokumen 2: Bukti Siaran Radio -->
-                        <div class="flex items-center justify-between bg-white p-2.5 rounded-lg border border-slate-200 text-xs">
-                            <div class="flex items-center gap-2.5">
-                                <input type="checkbox" id="chk_radio" class="w-4 h-4 rounded text-polriBlue focus:ring-polriBlue cursor-pointer">
-                                <div>
-                                    <label for="chk_radio" class="font-bold text-slate-800 cursor-pointer block text-xs">2. Bukti Siaran Radio</label>
-                                    <span id="file_link_radio" class="text-[11px] text-slate-500 block"></span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Dokumen 3: Fotocopy BPKB -->
-                        <div class="flex items-center justify-between bg-white p-2.5 rounded-lg border border-slate-200 text-xs">
-                            <div class="flex items-center gap-2.5">
-                                <input type="checkbox" id="chk_bpkb" class="w-4 h-4 rounded text-polriBlue focus:ring-polriBlue cursor-pointer">
-                                <div>
-                                    <label for="chk_bpkb" class="font-bold text-slate-800 cursor-pointer block text-xs">3. Fotocopy BPKB</label>
-                                    <span id="file_link_bpkb" class="text-[11px] text-slate-500 block"></span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Dokumen 4: Fotocopy KTP -->
-                        <div class="flex items-center justify-between bg-white p-2.5 rounded-lg border border-slate-200 text-xs">
-                            <div class="flex items-center gap-2.5">
-                                <input type="checkbox" id="chk_ktp" class="w-4 h-4 rounded text-polriBlue focus:ring-polriBlue cursor-pointer">
-                                <div>
-                                    <label for="chk_ktp" class="font-bold text-slate-800 cursor-pointer block text-xs">4. Fotocopy KTP Pemohon</label>
-                                    <span id="file_link_ktp" class="text-[11px] text-slate-500 block"></span>
-                                </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Ruang Pemeriksaan</label>
+                                <input type="text" id="modal_ruang_bap_val" placeholder="Ruang Riksa Satreskrim" class="w-full bg-white border border-indigo-300 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-indigo-600 text-slate-800">
                             </div>
                         </div>
                     </div>
@@ -524,7 +556,7 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
                             <i class="fa-solid fa-triangle-exclamation mr-1"></i> Keterangan Dokumen yang Salah / Kurang
                         </label>
                         <p class="text-[11px] text-slate-600">Masyarakat akan membaca pesan ini saat melacak status agar tahu dokumen apa yang perlu diperbaiki.</p>
-                        <textarea id="modal_catatan_val" rows="3" placeholder="Contoh: Foto fotocopy BPKB buram atau tidak terbaca jelas. Mohon unggah/bawa fotocopy yang jelas." class="w-full bg-white border border-rose-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-rose-600 text-slate-800 mt-1"></textarea>
+                        <textarea id="modal_catatan_val" rows="3" placeholder="Contoh: Foto dokumen buram atau tidak terbaca jelas. Mohon unggah/bawa berkas fisik yang jelas." class="w-full bg-white border border-rose-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-rose-600 text-slate-800 mt-1"></textarea>
                     </div>
                 </div>
 
@@ -798,6 +830,151 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
         </div>
     </div>
 
+    <!-- ======================================================== -->
+    <!-- MODAL 4: FORM BAP PENYIDIK & CETAK BAP (BPKB / TANAH)   -->
+    <!-- ======================================================== -->
+    <div id="bapModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden overflow-y-auto p-3 sm:p-6 flex items-center justify-center">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 my-auto overflow-hidden">
+            <!-- Header Modal -->
+            <div class="flex items-center justify-between p-5 pb-3 border-b border-slate-200 bg-white flex-shrink-0">
+                <div class="flex items-center gap-2">
+                    <div class="bg-amber-600 text-white p-2 rounded-lg text-sm">
+                        <i class="fa-solid fa-file-signature"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-polriBlue">Berita Acara Pemeriksaan (BAP) Saksi / Pelapor</h3>
+                        <p class="text-xs text-slate-500">Satuan Reserse Kriminal Polresta Batang (Pro Justitia)</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeBapModal()" class="text-slate-400 hover:text-slate-600 text-lg p-1">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Body Modal (Scrollable) -->
+            <form id="bapForm" onsubmit="handleBapSubmit(event)" class="flex flex-col flex-grow overflow-hidden">
+                <div class="p-5 overflow-y-auto space-y-4 flex-grow text-xs">
+                    <input type="hidden" id="bap_id">
+
+                    <!-- Info Dokumen & Nomor BAP -->
+                    <div class="bg-amber-50 border border-amber-300 p-3.5 rounded-xl space-y-2">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                            <span class="font-bold text-amber-900 uppercase flex items-center gap-1.5">
+                                <i class="fa-solid fa-stamp text-amber-700"></i> Nomor Registrasi BAP Satreskrim:
+                            </span>
+                            <span id="bap_verif_badge" class="font-mono bg-white px-2.5 py-0.5 rounded border border-amber-300 text-amber-900 font-extrabold text-[11px]">-</span>
+                        </div>
+                        <input type="text" id="bap_nomor" required placeholder="Contoh: BA / 015 / XI / 2026 / Reskrim" class="w-full bg-white border border-amber-300 rounded-lg px-3 py-2 text-xs font-mono font-bold text-slate-800 focus:outline-none focus:border-amber-600">
+                    </div>
+
+                    <!-- 1. DATA PEMERIKSAAN & SAKSI -->
+                    <div class="space-y-3">
+                        <h4 class="font-bold text-slate-700 uppercase border-b pb-1 text-[11px] flex items-center gap-1.5">
+                            <i class="fa-solid fa-user-check text-polriBlue"></i> 1. Identitas Saksi / Pelapor
+                        </h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="sm:col-span-2">
+                                <label class="block font-semibold text-slate-600 mb-1">Nama Saksi / Pelapor</label>
+                                <input type="text" id="bap_nama" required class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-polriBlue">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">NIK</label>
+                                <input type="text" id="bap_nik" required class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono focus:outline-none focus:border-polriBlue">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Agama</label>
+                                <input type="text" id="bap_agama" value="Islam" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Kewarganegaraan</label>
+                                <input type="text" id="bap_kewarganegaraan" value="Indonesia" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Pendidikan</label>
+                                <input type="text" id="bap_pendidikan" value="SMA / Sederajat" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Pekerjaan</label>
+                                <input type="text" id="bap_pekerjaan" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block font-semibold text-slate-600 mb-1">Alamat Lengkap</label>
+                                <input type="text" id="bap_alamat" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. KRONOLOGIS KEHILANGAN DOKUMEN -->
+                    <div class="space-y-2 pt-2">
+                        <h4 class="font-bold text-slate-700 uppercase border-b pb-1 text-[11px] flex items-center gap-1.5">
+                            <i class="fa-solid fa-timeline text-polriBlue"></i> 2. Kronologis & Waktu Mengetahui Kehilangan (Pertanyaan 03)
+                        </h4>
+                        <textarea id="bap_kronologi" rows="3" required placeholder="Jelaskan secara singkat kronologi kapan dan bagaimana dokumen tersebut hilang/tercecer..." class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-xs focus:outline-none focus:border-polriBlue"></textarea>
+                    </div>
+
+                    <!-- 3. STATUS JAMINAN & STATUS SENGKETA -->
+                    <div class="space-y-3 pt-2">
+                        <h4 class="font-bold text-slate-700 uppercase border-b pb-1 text-[11px] flex items-center gap-1.5">
+                            <i class="fa-solid fa-scale-balanced text-polriBlue"></i> 3. Klarifikasi Agunan Bank/Leasing & Status Hukum (Pertanyaan 04 & 05)
+                        </h4>
+                        <div class="space-y-2">
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Status Agunan / Jaminan (Bank/Leasing/Koperasi):</label>
+                                <input type="text" id="bap_status_jaminan" value="Tidak pernah dijaminkan atau diagunkan pada pihak bank, leasing, koperasi, maupun perorangan manapun." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue font-semibold">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Status Sengketa Hak Kepemilikan (Pidana/Perdata):</label>
+                                <input type="text" id="bap_status_sengketa" value="Tidak dalam sengketa kepemilikan, perkara pidana, maupun perdata dengan pihak manapun." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue font-semibold">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Keterangan Tambahan Saksi (Pertanyaan 07):</label>
+                                <input type="text" id="bap_keterangan_tambahan" value="Keterangan yang saya berikan adalah yang sebenarnya dan sanggup dituntut secara hukum apabila memberikan keterangan palsu." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-polriBlue">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. PENYIDIK PEMERIKSA & KASAT RESKRIM -->
+                    <div class="space-y-3 pt-2">
+                        <h4 class="font-bold text-slate-700 uppercase border-b pb-1 text-[11px] flex items-center gap-1.5">
+                            <i class="fa-solid fa-user-shield text-polriBlue"></i> 4. Penyidik Pemeriksa & Kasat Reskrim Polresta Batang
+                        </h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Penyidik Pemeriksa (Nama & Gelar)</label>
+                                <input type="text" id="bap_penyidik" value="SUPRIYANTO, S.H." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-semibold focus:outline-none focus:border-polriBlue">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Pangkat & NRP Penyidik</label>
+                                <input type="text" id="bap_pangkat_nrp" value="AIPTU NRP 78100523" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-polriBlue">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Jabatan Penyidik</label>
+                                <input type="text" id="bap_penyidik_jabatan" value="Penyidik Pembantu Unit Resum Satreskrim Polresta Batang" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-polriBlue">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Nama Kasat Reskrim Mengetahui</label>
+                                <input type="text" id="bap_kasat_nama" value="IMAN BUDI SANTOSO, S.I.K., M.H." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-semibold focus:outline-none focus:border-polriBlue">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Modal -->
+                <div class="flex flex-wrap gap-2 p-4 sm:p-5 pt-3 border-t border-slate-200 bg-slate-50 flex-shrink-0">
+                    <button type="button" onclick="closeBapModal()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-2.5 rounded-xl text-xs transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow">
+                        <i class="fa-solid fa-floppy-disk"></i> Simpan Data BAP
+                    </button>
+                    <button type="button" onclick="printBapNow()" class="flex-1 bg-polriBlue hover:bg-polriBlue-dark text-white font-bold py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow">
+                        <i class="fa-solid fa-print"></i> Cetak Dokumen BAP (A4)
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Alert Notifikasi Toast / Modal Simple -->
     <div id="adminToast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl border border-slate-700 text-xs flex items-center gap-3">
         <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
@@ -813,48 +990,115 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
             return allPengajuanData[idOrRow] || null;
         }
 
+        // Persyaratan per jenis layanan untuk checklist dinamis admin
+        const persyaratanLayananConfig = {
+            'STNK': [
+                { key: 'polsek', label: '1. Surat Kehilangan Polsek/Polres', file: 'file_polsek' },
+                { key: 'radio', label: '2. Bukti Siaran Kehilangan Radio', file: 'file_radio' },
+                { key: 'bpkb', label: '3. Fotocopy BPKB Kendaraan', file: 'file_bpkb' },
+                { key: 'ktp', label: '4. Fotocopy KTP Pemohon Sah', file: 'file_ktp' }
+            ],
+            'BPKB': [
+                { key: 'ktp', label: '1. Identitas Pemilik / Surat Kuasa', file: 'file_bpkb_ktp' },
+                { key: 'stpl', label: '2. STPL Laporan Kehilangan Polri', file: 'file_bpkb_stpl' },
+                { key: 'stnk', label: '3. STNK Kendaraan Asli / Copy', file: 'file_bpkb_stnk' },
+                { key: 'pnbp', label: '4. Bukti Setor PNBP BPKB', file: 'file_bpkb_pnbp' },
+                { key: 'pernyataan', label: '5. Pernyataan Bebas Pidana/Perdata (Materai)', file: 'file_bpkb_pernyataan' },
+                { key: 'iklan', label: '6. Bukti Media Cetak/Koran 3x Berturut', file: 'file_bpkb_iklan' },
+                { key: 'bank', label: '7. Ket. Bebas Agunan Bank (min. 3 Bank)', file: 'file_bpkb_bank' },
+                { key: 'leasing', label: '8. Ket. Bebas Leasing (min. 3 Finance)', file: 'file_bpkb_leasing' },
+                { key: 'cekfisik', label: '9. Hasil Cek Fisik Nomor Rangka/Mesin Samsat', file: 'file_bpkb_cekfisik' }
+            ],
+            'SERTIFIKAT_TANAH': [
+                { key: 'skpt', label: '1. SKPT dari Kantor Pertanahan (BPN)', file: 'file_tanah_skpt' },
+                { key: 'desa', label: '2. Surat Keterangan Kepala Desa / Kelurahan', file: 'file_tanah_desa' },
+                { key: 'ktp', label: '3. Fotocopy KTP & KK Pemegang Hak Milik', file: 'file_tanah_ktp' },
+                { key: 'sengketa', label: '4. Pernyataan Tidak Sengketa Mengetahui Kades', file: 'file_tanah_sengketa' },
+                { key: 'kuasa', label: '5. Surat Kuasa & KTP Penerima Kuasa (bila diwakilkan)', file: 'file_tanah_kuasa' },
+                { key: 'waris', label: '6. Surat Keterangan Ahli Waris Mengetahui Kades (bila ada)', file: 'file_tanah_waris' },
+                { key: 'kematian', label: '7. Surat Kematian / Akta Kematian (bila ada)', file: 'file_tanah_kematian' },
+                { key: 'copy', label: '8. Fotocopy Buku Sertifikat yang Hilang', file: 'file_tanah_copy' },
+                { key: 'pajak', label: '9. Bukti Lunas Pajak PBB / Surat Tupi Pajak', file: 'file_tanah_pajak' }
+            ]
+        };
+
         // Buka Modal Status & Jadwal
         function openStatusModal(idOrRow) {
             const row = getRowData(idOrRow);
             if (!row) return;
             window.currentStatusRow = row;
+            const jenis = row.jenis_layanan || 'STNK';
+            const isTanah = (jenis === 'SERTIFIKAT_TANAH');
+
             document.getElementById('modal_status_id').value = row.id;
-            document.getElementById('modal_status_code').innerText = `${row.nomor_verifikasi} - ${row.nama}`;
-            document.getElementById('modal_status_info').innerText = `${row.nopol} | ${row.merek} (${row.polsek_pengantar})`;
+            document.getElementById('modal_status_code').innerText = `${row.nomor_verifikasi} - ${row.nama} (${jenis})`;
+            document.getElementById('modal_status_info').innerText = isTanah 
+                ? `SHM: ${row.nomor_sertifikat || '-'} | A.N: ${row.atas_nama_hak || row.nama} (${row.lokasi_tanah || '-'})`
+                : `${row.nopol || '-'} | ${row.merek || '-'} (${row.polsek_pengantar || '-'})`;
+
             document.getElementById('modal_status_val').value = row.status_verifikasi;
+            document.getElementById('modal_layanan_badge_text').innerText = jenis;
+
+            // Jadwal values
             document.getElementById('modal_jadwal_val').value = row.jadwal_pengambilan || 'Rabu, 18 November 2026 | Pukul 09.00 - 13.00 WIB';
+            if (row.jadwal_bap) {
+                // format YYYY-MM-DDTHH:mm
+                const t = row.jadwal_bap.replace(' ', 'T').substring(0, 16);
+                document.getElementById('modal_jadwal_bap_val').value = t;
+            } else {
+                document.getElementById('modal_jadwal_bap_val').value = '';
+            }
+            document.getElementById('modal_ruang_bap_val').value = row.ruang_bap || 'Ruang Pemeriksaan Satreskrim Polresta Batang';
             document.getElementById('modal_catatan_val').value = row.catatan_perbaikan || '';
 
-            // Set Checklist Verifikasi Admin
-            document.getElementById('chk_polsek').checked = (parseInt(row.check_polsek) === 1);
-            document.getElementById('chk_radio').checked  = (parseInt(row.check_radio) === 1);
-            document.getElementById('chk_bpkb').checked   = (parseInt(row.check_bpkb) === 1);
-            document.getElementById('chk_ktp').checked    = (parseInt(row.check_ktp) === 1);
+            // Parse saved checklist
+            let savedChecks = {};
+            if (row.checklist_dokumen) {
+                try {
+                    savedChecks = JSON.parse(row.checklist_dokumen);
+                } catch(e) {}
+            }
 
-            // Render Link File Dokumen
-            renderFilePreview('file_link_polsek', row.file_polsek);
-            renderFilePreview('file_link_radio', row.file_radio);
-            renderFilePreview('file_link_bpkb', row.file_bpkb);
-            renderFilePreview('file_link_ktp', row.file_ktp);
+            // Render Checklist Dinamis Sesuai Layanan
+            const container = document.getElementById('dynamic_checklist_container');
+            container.innerHTML = '';
+            const cfg = persyaratanLayananConfig[jenis] || persyaratanLayananConfig['STNK'];
+
+            cfg.forEach((item, idx) => {
+                let isChecked = false;
+                if (savedChecks[item.key] !== undefined) {
+                    isChecked = Boolean(savedChecks[item.key]);
+                } else if (jenis === 'STNK') {
+                    // Fallback to legacy check_* columns
+                    isChecked = (parseInt(row['check_' + item.key]) === 1);
+                }
+
+                const filename = row[item.file];
+                let fileLinkHtml = filename 
+                    ? `<a href="uploads/berkas/${filename}" target="_blank" class="text-blue-600 hover:text-blue-800 font-semibold inline-flex items-center gap-1 mt-0.5"><i class="fa-solid fa-file-arrow-down"></i> Buka Berkas (${filename})</a>`
+                    : `<span class="text-slate-400 italic">Belum diunggah</span>`;
+
+                container.insertAdjacentHTML('beforeend', `
+                    <div class="flex items-center justify-between bg-white p-2.5 rounded-lg border border-slate-200">
+                        <div class="flex items-center gap-2.5">
+                            <input type="checkbox" id="chk_dyn_${item.key}" data-key="${item.key}" class="w-4 h-4 rounded text-polriBlue focus:ring-polriBlue cursor-pointer req-dyn-check" ${isChecked ? 'checked' : ''}>
+                            <div>
+                                <label for="chk_dyn_${item.key}" class="font-bold text-slate-800 cursor-pointer block">${item.label}</label>
+                                <span class="text-[11px] text-slate-500 block">${fileLinkHtml}</span>
+                            </div>
+                        </div>
+                    </div>
+                `);
+            });
 
             toggleStatusInputs();
             document.getElementById('statusModal').classList.remove('hidden');
         }
 
-        function renderFilePreview(targetId, filename) {
-            const el = document.getElementById(targetId);
-            if (filename) {
-                el.innerHTML = `<a href="uploads/berkas/${filename}" target="_blank" class="text-blue-600 hover:text-blue-800 font-semibold inline-flex items-center gap-1 mt-0.5"><i class="fa-solid fa-file-arrow-down"></i> Buka/Unduh Berkas (${filename})</a>`;
-            } else {
-                el.innerHTML = `<span class="text-slate-400 italic">Belum diunggah secara online</span>`;
-            }
-        }
-
-        function checkAllDocs(status) {
-            document.getElementById('chk_polsek').checked = status;
-            document.getElementById('chk_radio').checked  = status;
-            document.getElementById('chk_bpkb').checked   = status;
-            document.getElementById('chk_ktp').checked    = status;
+        function checkAllDynamicDocs(status) {
+            document.querySelectorAll('.req-dyn-check').forEach(chk => {
+                chk.checked = status;
+            });
         }
 
         function closeStatusModal() {
@@ -865,16 +1109,21 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
         function sendWaNotification() {
             if (!window.currentStatusRow) return;
             const row = window.currentStatusRow;
+            const jenis = row.jenis_layanan || 'STNK';
             const status = document.getElementById('modal_status_val').value;
             const catatan = document.getElementById('modal_catatan_val').value.trim();
             const jadwal = document.getElementById('modal_jadwal_val').value.trim();
+            const jadwalBap = document.getElementById('modal_jadwal_bap_val').value;
+            const ruangBap = document.getElementById('modal_ruang_bap_val').value.trim();
             const waNumber = String(row.no_hp).replace(/^0/, '62').replace(/[^0-9]/g, '');
 
-            let text = `Halo ${row.nama}, kami dari Satreskrim Polresta Batang menginformasikan berkas permohonan surat kehilangan STNK Anda (No. Verifikasi: ${row.nomor_verifikasi}). Status saat ini: ${status}.`;
+            let text = `Halo ${row.nama}, kami dari Satreskrim Polresta Batang menginformasikan berkas permohonan surat kehilangan ${jenis} Anda (No. Verifikasi: ${row.nomor_verifikasi}). Status terkini: ${status}.`;
             if (status === 'Perlu Perbaikan') {
                 text += `\n\nCatatan Perbaikan Dokumen:\n"${catatan || 'Ada dokumen yang keliru atau kurang lengkap.'}"\n\nSilakan buka portal pelayanan kami di https://sipelitareksrimpolestabatang.com untuk login dan mengunggah ulang dokumen yang diminta. Terima kasih.`;
-            } else if (status === 'Diverifikasi/Selesai') {
-                text += `\n\nJadwal Pengambilan Surat:\n${jadwal}\nNomor Tiket: ${row.nomor_tiket || 'TKT-BATANG-' + row.id}\n\nSilakan datang ke Satreskrim Polresta Batang sesuai jadwal dengan membawa berkas fisik asli.`;
+            } else if (status === 'Terverifikasi / Siap BAP') {
+                text += `\n\nJadwal BAP di Satreskrim Polresta Batang:\nWaktu: ${jadwalBap || 'Sesuai jadwal kantor'}\nTempat: ${ruangBap || 'Ruang Satreskrim'}\n\nSilakan hadir tepat waktu dengan membawa seluruh berkas fisik asli untuk keperluan Berita Acara Pemeriksaan (BAP).`;
+            } else if (status === 'Diverifikasi/Selesai' || status === 'Selesai') {
+                text += `\n\nJadwal Pengambilan Dokumen:\n${jadwal}\nNomor Tiket: ${row.nomor_tiket || 'TKT-BATANG-' + row.id}\n\nSilakan datang ke Satreskrim Polresta Batang dengan membawa tanda pengenal sah.`;
             }
 
             window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`, '_blank');
@@ -884,17 +1133,25 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
         function toggleStatusInputs() {
             const val = document.getElementById('modal_status_val').value;
             const fieldJadwal = document.getElementById('field_jadwal');
+            const fieldJadwalBap = document.getElementById('field_jadwal_bap');
             const fieldCatatan = document.getElementById('field_catatan');
 
-            if (val === 'Diverifikasi/Selesai') {
-                fieldJadwal.classList.remove('hidden');
-                fieldCatatan.classList.add('hidden');
+            if (val === 'Terverifikasi / Siap BAP') {
+                if (fieldJadwalBap) fieldJadwalBap.classList.remove('hidden');
+                if (fieldJadwal) fieldJadwal.classList.add('hidden');
+                if (fieldCatatan) fieldCatatan.classList.add('hidden');
+            } else if (val === 'Diverifikasi/Selesai' || val === 'Selesai') {
+                if (fieldJadwalBap) fieldJadwalBap.classList.add('hidden');
+                if (fieldJadwal) fieldJadwal.classList.remove('hidden');
+                if (fieldCatatan) fieldCatatan.classList.add('hidden');
             } else if (val === 'Perlu Perbaikan') {
-                fieldJadwal.classList.add('hidden');
-                fieldCatatan.classList.remove('hidden');
+                if (fieldJadwalBap) fieldJadwalBap.classList.add('hidden');
+                if (fieldJadwal) fieldJadwal.classList.add('hidden');
+                if (fieldCatatan) fieldCatatan.classList.remove('hidden');
             } else {
-                fieldJadwal.classList.add('hidden');
-                fieldCatatan.classList.add('hidden');
+                if (fieldJadwalBap) fieldJadwalBap.classList.add('hidden');
+                if (fieldJadwal) fieldJadwal.classList.add('hidden');
+                if (fieldCatatan) fieldCatatan.classList.add('hidden');
             }
         }
 
@@ -904,6 +1161,8 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
             const id = document.getElementById('modal_status_id').value;
             const status = document.getElementById('modal_status_val').value;
             const jadwal = document.getElementById('modal_jadwal_val').value;
+            const jadwalBap = document.getElementById('modal_jadwal_bap_val').value;
+            const ruangBap = document.getElementById('modal_ruang_bap_val').value;
             const catatan = document.getElementById('modal_catatan_val').value;
 
             const formData = new FormData();
@@ -911,13 +1170,19 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
             formData.append('id', id);
             formData.append('status', status);
             formData.append('jadwal_pengambilan', jadwal);
+            formData.append('jadwal_bap', jadwalBap);
+            formData.append('ruang_bap', ruangBap);
             formData.append('catatan_perbaikan', catatan);
 
-            // Checklist dokumen
-            formData.append('check_polsek', document.getElementById('chk_polsek').checked ? 1 : 0);
-            formData.append('check_radio', document.getElementById('chk_radio').checked ? 1 : 0);
-            formData.append('check_bpkb', document.getElementById('chk_bpkb').checked ? 1 : 0);
-            formData.append('check_ktp', document.getElementById('chk_ktp').checked ? 1 : 0);
+            // Collect Dynamic Checklist
+            const checkObj = {};
+            document.querySelectorAll('.req-dyn-check').forEach(chk => {
+                const key = chk.getAttribute('data-key');
+                checkObj[key] = chk.checked ? 1 : 0;
+                // Also pass check_* for backward compatibility
+                formData.append('check_' + key, chk.checked ? 1 : 0);
+            });
+            formData.append('checklist_dokumen', JSON.stringify(checkObj));
 
             fetch('api.php', {
                 method: 'POST',
@@ -1136,6 +1401,110 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
                 return;
             }
             window.open(`cetak_surat.php?id=${id}`, '_blank');
+        }
+
+        // Buka Modal Form & Editor BAP (BPKB / Sertifikat Tanah)
+        function openBapModal(idOrRow) {
+            const row = getRowData(idOrRow);
+            if (!row || !row.id) {
+                showToast('Data permohonan tidak ditemukan.', 'error');
+                return;
+            }
+            window.currentBapRow = row;
+
+            document.getElementById('bap_id').value = row.id;
+            document.getElementById('bap_verif_badge').innerText = `${row.nomor_verifikasi} (${row.jenis_layanan || 'BPKB'})`;
+
+            const dateObj = new Date();
+            const romawi = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+            const blnRomawi = romawi[dateObj.getMonth()];
+            const tahunNow = dateObj.getFullYear();
+            const defaultNomorBap = `BA / ${String(row.id).padStart(3, '0')} / ${blnRomawi} / ${tahunNow} / Reskrim`;
+
+            document.getElementById('bap_nomor').value = row.nomor_bap || defaultNomorBap;
+            document.getElementById('bap_nama').value = row.nama || '';
+            document.getElementById('bap_nik').value = row.nik || '';
+            document.getElementById('bap_agama').value = row.bap_saksi_agama || 'Islam';
+            document.getElementById('bap_kewarganegaraan').value = row.bap_saksi_kewarganegaraan || 'Indonesia';
+            document.getElementById('bap_pendidikan').value = row.bap_saksi_pendidikan || 'SMA / Sederajat';
+            document.getElementById('bap_pekerjaan').value = row.pekerjaan || 'Wiraswasta / Karyawan';
+            document.getElementById('bap_alamat').value = row.alamat_pemohon || 'Kabupaten Batang, Jawa Tengah';
+
+            const defaultKronologi = row.jenis_layanan === 'SERTIFIKAT_TANAH'
+                ? `Bahwa pada sekitar bulan ${dateObj.toLocaleString('id-ID', { month: 'long', year: 'numeric' })}, pelapor bermaksud mencari buku Sertifikat Hak Milik tanah tersebut di tempat penyimpanan dokumen rumah pelapor, namun setelah dicari secara menyeluruh tidak ditemukan dan diperkirakan tercecer atau hilang di sekitar wilayah Kabupaten Batang.`
+                : `Bahwa pada sekitar bulan ${dateObj.toLocaleString('id-ID', { month: 'long', year: 'numeric' })}, pelapor bermaksud mencari BPKB kendaraan tersebut di lemari berkas rumah pelapor, namun setelah dicari secara teliti dokumen BPKB tersebut tidak ditemukan dan diperkirakan tercecer atau hilang.`;
+
+            document.getElementById('bap_kronologi').value = row.bap_kronologi || defaultKronologi;
+            document.getElementById('bap_status_jaminan').value = row.bap_status_jaminan || 'Tidak pernah dijaminkan atau diagunkan pada pihak bank, leasing, koperasi, maupun perorangan manapun.';
+            document.getElementById('bap_status_sengketa').value = row.bap_status_sengketa || 'Tidak dalam sengketa kepemilikan, perkara pidana, maupun perdata dengan pihak manapun.';
+            document.getElementById('bap_keterangan_tambahan').value = row.bap_keterangan_tambahan || 'Keterangan yang saya berikan adalah yang sebenarnya dan sanggup dituntut secara hukum apabila memberikan keterangan palsu.';
+
+            document.getElementById('bap_penyidik').value = row.nama_penyidik || 'SUPRIYANTO, S.H.';
+            document.getElementById('bap_pangkat_nrp').value = (row.pangkat_penyidik || 'AIPTU') + ' ' + (row.nrp_penyidik || 'NRP 78100523');
+            document.getElementById('bap_penyidik_jabatan').value = row.bap_penyidik_jabatan || 'Penyidik Pembantu Unit Resum Satreskrim Polresta Batang';
+            document.getElementById('bap_kasat_nama').value = row.bap_kasat_nama || 'IMAN BUDI SANTOSO, S.I.K., M.H.';
+
+            document.getElementById('bapModal').classList.remove('hidden');
+        }
+
+        function closeBapModal() {
+            document.getElementById('bapModal').classList.add('hidden');
+        }
+
+        function handleBapSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('bap_id').value;
+            if (!id) return;
+
+            const formData = new FormData();
+            formData.append('action', 'admin_save_bap');
+            formData.append('id', id);
+            formData.append('nomor_bap', document.getElementById('bap_nomor').value);
+            formData.append('nama', document.getElementById('bap_nama').value);
+            formData.append('nik', document.getElementById('bap_nik').value);
+            formData.append('pekerjaan', document.getElementById('bap_pekerjaan').value);
+            formData.append('alamat_pemohon', document.getElementById('bap_alamat').value);
+            formData.append('bap_saksi_agama', document.getElementById('bap_agama').value);
+            formData.append('bap_saksi_kewarganegaraan', document.getElementById('bap_kewarganegaraan').value);
+            formData.append('bap_saksi_pendidikan', document.getElementById('bap_pendidikan').value);
+            formData.append('bap_kronologi', document.getElementById('bap_kronologi').value);
+            formData.append('bap_status_jaminan', document.getElementById('bap_status_jaminan').value);
+            formData.append('bap_status_sengketa', document.getElementById('bap_status_sengketa').value);
+            formData.append('bap_keterangan_tambahan', document.getElementById('bap_keterangan_tambahan').value);
+            formData.append('nama_penyidik', document.getElementById('bap_penyidik').value);
+            formData.append('bap_penyidik_jabatan', document.getElementById('bap_penyidik_jabatan').value);
+            formData.append('bap_kasat_nama', document.getElementById('bap_kasat_nama').value);
+
+            // pisahkan pangkat dan nrp
+            const pnrp = document.getElementById('bap_pangkat_nrp').value.split('NRP');
+            formData.append('pangkat_penyidik', pnrp[0] ? pnrp[0].trim() : 'AIPTU');
+            formData.append('nrp_penyidik', pnrp[1] ? 'NRP ' + pnrp[1].trim() : 'NRP 78100523');
+
+            fetch('api.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showToast(data.message, 'success');
+                    if (window.currentBapRow) {
+                        window.currentBapRow.nomor_bap = document.getElementById('bap_nomor').value;
+                    }
+                } else {
+                    showToast(data.message, 'error');
+                }
+            })
+            .catch(() => showToast('Gagal menyimpan data BAP ke server.', 'error'));
+        }
+
+        function printBapNow() {
+            const id = document.getElementById('bap_id').value;
+            if (!id) {
+                showToast('Pilih pengajuan terlebih dahulu.', 'error');
+                return;
+            }
+            window.open(`cetak_bap.php?id=${id}`, '_blank');
         }
 
         // Toast Helper
