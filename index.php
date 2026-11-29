@@ -58,20 +58,20 @@ if ($isLoggedIn && !$isAdmin) {
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://sipelitareksrimpolestabatang.com/">
     <meta property="og:site_name" content="SI PELITA - Satreskrim Polresta Batang">
-    <meta property="og:title" content="SI PELITA - Sistem Informasi Pelayanan Kehilangan STNK | Satreskrim Polresta Batang">
-    <meta property="og:description" content="SI PELITA (Sistem Informasi Pelayanan Kehilangan STNK) - Layanan resmi kepolisian untuk pendaftaran dan verifikasi surat kehilangan STNK Satreskrim Polresta Batang secara online, cepat, dan terpadu.">
-    <meta property="og:image" content="https://sipelitareksrimpolestabatang.com/assets/img/og-image.jpg">
-    <meta property="og:image:secure_url" content="https://sipelitareksrimpolestabatang.com/assets/img/og-image.jpg">
+    <meta property="og:title" content="SI PELITA - Pelayanan Kehilangan STNK, BPKB & Sertifikat Tanah | Satreskrim Polresta Batang">
+    <meta property="og:description" content="SI PELITA Satreskrim Polresta Batang — Layanan resmi online pengurusan kehilangan STNK, BPKB Kendaraan Bermotor, dan Sertifikat Tanah terintegrasi verifikasi berkas & jadwal BAP.">
+    <meta property="og:image" content="https://sipelitareksrimpolestabatang.com/assets/img/og-image.jpg?v=202612">
+    <meta property="og:image:secure_url" content="https://sipelitareksrimpolestabatang.com/assets/img/og-image.jpg?v=202612">
     <meta property="og:image:type" content="image/jpeg">
-    <meta property="og:image:width" content="600">
-    <meta property="og:image:height" content="600">
+    <meta property="og:image:width" content="800">
+    <meta property="og:image:height" content="800">
     <meta property="og:image:alt" content="Logo Resmi SI PELITA Satreskrim Polresta Batang">
 
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="SI PELITA - Sistem Informasi Pelayanan Kehilangan STNK | Satreskrim Polresta Batang">
-    <meta name="twitter:description" content="SI PELITA - Layanan resmi online permohonan surat kehilangan STNK Satreskrim Polresta Batang.">
-    <meta name="twitter:image" content="https://sipelitareksrimpolestabatang.com/assets/img/og-image.jpg">
+    <meta name="twitter:title" content="SI PELITA - Pelayanan Kehilangan STNK, BPKB & Sertifikat Tanah | Satreskrim Polresta Batang">
+    <meta name="twitter:description" content="SI PELITA - Layanan resmi online pengurusan kehilangan STNK, BPKB, dan Sertifikat Tanah Satreskrim Polresta Batang.">
+    <meta name="twitter:image" content="https://sipelitareksrimpolestabatang.com/assets/img/og-image.jpg?v=202612">
     <!-- Preconnect CDN untuk mempercepat handshake koneksi -->
     <link rel="preconnect" href="https://cdn.tailwindcss.com">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -534,7 +534,7 @@ if ($isLoggedIn && !$isAdmin) {
                         <span class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Autentikasi Diperlukan</span>
                         <h3 class="text-xl sm:text-2xl font-extrabold text-polriBlue">Silakan Masuk / Daftar Akun Terlebih Dahulu</h3>
                         <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
-                            Untuk menjaga keabsahan data pemohon dan memudahkan pemantauan berkas surat kehilangan STNK Anda, masyarakat diwajibkan masuk atau membuat akun terlebih dahulu sebelum mengisi formulir.
+                            Untuk menjaga keabsahan data pemohon dan memudahkan pemantauan berkas permohonan kehilangan STNK, BPKB, maupun Sertifikat Tanah Anda, masyarakat diwajibkan masuk atau membuat akun terlebih dahulu sebelum mengisi formulir.
                         </p>
                     </div>
                     <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
@@ -973,13 +973,13 @@ if ($isLoggedIn && !$isAdmin) {
                             <i class="fa-solid fa-calendar-check text-xl"></i>
                         </div>
                         <div>
-                            <h3 class="text-xl font-bold text-polriBlue">Penjadwalan Pengambilan Surat & Tiket Resmi</h3>
-                            <p class="text-sm text-slate-500">Cek jadwal pengambilan surat kehilangan STNK Anda setelah diverifikasi petugas Satreskrim</p>
+                            <h3 class="text-xl font-bold text-polriBlue">Penjadwalan BAP / Pengambilan Surat & Tiket Resmi</h3>
+                            <p class="text-sm text-slate-500">Cek jadwal pemeriksaan BAP atau pengambilan surat kehilangan (STNK, BPKB, Sertifikat Tanah) setelah diverifikasi petugas Satreskrim</p>
                         </div>
                     </div>
 
                     <div class="flex flex-col sm:flex-row gap-3 max-w-xl">
-                        <input type="text" id="schedInput" placeholder="Masukkan Nomor Verifikasi (Contoh: STNK-2026-001)" class="flex-grow bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm uppercase focus:outline-none focus:border-polriBlue font-mono">
+                        <input type="text" id="schedInput" placeholder="Masukkan Nomor Verifikasi (Contoh: STNK/BPKB/TANAH-2026-001)" class="flex-grow bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm uppercase focus:outline-none focus:border-polriBlue font-mono">
                         <button onclick="checkSchedule()" class="bg-polriBlue hover:bg-polriBlue-dark text-white font-bold px-6 py-3 rounded-xl shadow transition flex items-center justify-center gap-2">
                             <i class="fa-solid fa-ticket"></i> Lihat Jadwal & Tiket
                         </button>
@@ -990,7 +990,7 @@ if ($isLoggedIn && !$isAdmin) {
                             <i class="fa-solid fa-circle-check text-3xl text-emerald-600"></i>
                             <div>
                                 <h4 class="font-bold text-base">Notifikasi: Berkas Anda Telah Diverifikasi Satreskrim!</h4>
-                                <p class="text-xs text-slate-600">Silakan ambil surat kehilangan STNK fisik asli di Satreskrim Polresta Batang sesuai jadwal resmi berikut.</p>
+                                <p class="text-xs text-slate-600">Silakan hadir di kantor Satreskrim Polresta Batang membawa berkas fisik asli sesuai jadwal resmi berikut.</p>
                             </div>
                         </div>
 
@@ -1000,7 +1000,7 @@ if ($isLoggedIn && !$isAdmin) {
                             <div>
                                 <h5 class="font-bold text-amber-900 text-xs uppercase tracking-wide">Pemberitahuan Resmi Satreskrim Polresta Batang:</h5>
                                 <p class="text-[11px] leading-relaxed text-amber-900 mt-1">
-                                    <strong>Silahkan ambil berkas fisik asli di Satreskrim Polres Batang.</strong> Surat Tanda Lapor Kehilangan (SKTLK) resmi berkop dinas dengan tanda tangan basah dan cap stempel kepolisian hanya dapat dicetak oleh Petugas Satreskrim pada saat pemohon hadir di kantor.
+                                    <strong>Silahkan hadir membawa berkas fisik asli di Satreskrim Polresta Batang.</strong> Dokumen resmi (Berita Acara Pemeriksaan / BAP maupun SKTLK) berkop dinas dengan tanda tangan basah dan cap stempel kepolisian hanya dapat dicetak oleh Petugas Satreskrim saat pemohon hadir di kantor.
                                 </p>
                                 <p class="text-[11px] text-amber-800 italic mt-0.5">
                                     *Catatan: Tiket dengan kode QR di bawah ini adalah <strong>Bukti Antrian & Verifikasi</strong>, bukan pengganti surat kehilangan sah Samsat. Mohon tidak mencetak surat dinas sendiri.
@@ -1730,7 +1730,7 @@ if ($isLoggedIn && !$isAdmin) {
                     }
                 }
 
-                const waMsg = `Halo Admin Satreskrim Polresta Batang, saya ${data.nama} dengan Nomor Verifikasi ${code} (Nopol: ${data.nopol}, Tiket: ${data.nomor_tiket}) ingin mengonfirmasi jadwal pengambilan surat kehilangan STNK.`;
+                const waMsg = `Halo Admin Satreskrim Polresta Batang, saya ${data.nama} dengan Nomor Verifikasi ${code} (Tiket: ${data.nomor_tiket}) ingin mengonfirmasi jadwal pemeriksaan BAP / pengambilan surat kehilangan (${data.jenis_layanan || 'STNK'}).`;
                 document.getElementById('waConfirmBtn').href = `https://wa.me/6285784272543?text=${encodeURIComponent(waMsg)}`;
 
                 area.classList.remove('hidden');
