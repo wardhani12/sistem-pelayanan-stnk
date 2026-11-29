@@ -3,12 +3,14 @@
  * Format Cetak Resmi Berita Acara Pemeriksaan (BAP) Saksi / Pelapor Kehilangan
  * BPKB & Sertifikat Tanah (Pro Justitia)
  * SI PELITA 💡 - Satreskrim Polresta Batang
- * Dicetak khusus oleh Petugas / Admin Satreskrim saat masyarakat datang menghadiri jadwal BAP
+ * Dicetak khusus oleh Petugas / Admin Satreskrim setelah verifikasi berkas & pencatatan pemeriksaan BAP.
+ * TANPA pengisian otomatis data contoh — seluruh isi berasal murni dari catatan petugas & data pemohon.
  */
 require_once __DIR__ . '/koneksi.php';
 
-// Pastikan hanya admin / penyidik yang dapat mengakses dan mencetak dokumen BAP resmi ini
+// 1. Pembatasan akses: hanya admin / penyidik yang login
 if (!isset($_SESSION['user_role']) || $_SESSION['user_role'] !== 'admin') {
+    http_response_code(403);
     die("<div style='font-family:sans-serif; text-align:center; padding:50px;'>
         <h2 style='color:#dc2626;'>Akses Ditolak!</h2>
         <p>Halaman cetak Berita Acara Pemeriksaan (BAP) Pro Justitia hanya dapat diakses oleh Administrator / Penyidik Satreskrim Polresta Batang.</p>
@@ -18,6 +20,7 @@ if (!isset($_SESSION['user_role']) || $_SESSION['user_role'] !== 'admin') {
 
 $id = (int)($_GET['id'] ?? 0);
 if (!$id) {
+    http_response_code(400);
     die("ID pengajuan tidak valid.");
 }
 
@@ -26,69 +29,77 @@ $stmt->execute(['id' => $id]);
 $row = $stmt->fetch();
 
 if (!$row) {
+    http_response_code(404);
     die("Data pengajuan tidak ditemukan.");
 }
 
-$jenis = $row['jenis_layanan'] ?? 'BPKB';
-$isTanah = ($jenis === 'SERTIFIKAT_TANAH');
-
-// Romawi bulan
-function bulanRomawi($bln) {
-    $romawi = [1=>'I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
-    return $romawi[(int)$bln] ?? 'XI';
+$jenis = $row['jenis_layanan'] ?? 'STNK';
+if (!isBapService($jenis)) {
+    http_response_code(400);
+    die("<div style='font-family:sans-serif; text-align:center; padding:50px;'>
+        <h2 style='color:#b45309;'>Layanan Tidak Menggunakan Format BAP</h2>
+        <p>Permohonan ini berjenis <strong>" . htmlspecialchars($jenis) . "</strong>. Gunakan fitur cetak SKTLK untuk layanan Kehilangan STNK.</p>
+        <a href='dashboard_admin.php' style='display:inline-block; padding:10px 20px; background:#002855; color:#fff; text-decoration:none; border-radius:8px;'>Kembali ke Dashboard</a>
+    </div>");
 }
 
-$tahunNow = date('Y');
-$blnRomawi = bulanRomawi(date('n'));
+// 2. Pastikan BAP benar-benar sudah dicatat oleh petugas (bukan berkas belum diperiksa)
+if (!isBapRecorded($row)) {
+    http_response_code(409);
+    die("<div style='font-family:sans-serif; text-align:center; padding:50px; max-width:600px; margin:0 auto;'>
+        <h2 style='color:#dc2626;'>BAP Belum Dicatat oleh Petugas!</h2>
+        <p>Dokumen BAP belum dapat dicetak karena berkas belum diverifikasi lengkap atau keterangan pemeriksaan BAP belum disimpan melalui formulir BAP di Dashboard Admin.</p>
+        <a href='dashboard_admin.php' style='display:inline-block; padding:10px 20px; background:#002855; color:#fff; text-decoration:none; border-radius:8px;'>Kembali ke Dashboard Admin</a>
+    </div>");
+}
 
-// Nomor BAP
-$nomorBap = !empty($row['nomor_bap']) 
-    ? $row['nomor_bap'] 
-    : "BA / " . str_pad($row['id'], 3, '0', STR_PAD_LEFT) . " / {$blnRomawi} / {$tahunNow} / Reskrim";
+$isTanah = ($jenis === 'SERTIFIKAT_TANAH');
+$blank = '___________________________';
 
-// Data Saksi / Pelapor
-$namaSaksi    = strtoupper($row['nama']);
-$nik          = $row['nik'];
-$noHp         = $row['no_hp'];
-$alamat       = !empty($row['alamat_pemohon']) ? $row['alamat_pemohon'] : 'Kabupaten Batang, Jawa Tengah';
-$pekerjaan    = !empty($row['pekerjaan']) ? $row['pekerjaan'] : 'Karyawan Swasta / Wiraswasta';
-$tmpLahir     = !empty($row['tempat_lahir']) ? $row['tempat_lahir'] : 'Batang';
-$tglLahir     = !empty($row['tanggal_lahir']) ? date('d-m-Y', strtotime($row['tanggal_lahir'])) : '15-08-1990';
-$agama        = !empty($row['bap_saksi_agama']) ? $row['bap_saksi_agama'] : 'Islam';
-$kewarganegaraan = !empty($row['bap_saksi_kewarganegaraan']) ? $row['bap_saksi_kewarganegaraan'] : 'Indonesia';
-$pendidikan   = !empty($row['bap_saksi_pendidikan']) ? $row['bap_saksi_pendidikan'] : 'SMA / Sederajat';
+function bapVal($value, $fallback = '___________________________') {
+    $v = trim((string)($value ?? ''));
+    return $v !== '' ? $v : $fallback;
+}
 
-// Penyidik Pemeriksa
-$penyidik     = !empty($row['nama_penyidik']) ? $row['nama_penyidik'] : 'SUPRIYANTO, S.H.';
-$pangkat      = !empty($row['pangkat_penyidik']) ? $row['pangkat_penyidik'] : 'AIPTU';
-$nrp          = !empty($row['nrp_penyidik']) ? $row['nrp_penyidik'] : 'NRP 78100523';
-$jabatan      = !empty($row['bap_penyidik_jabatan']) ? $row['bap_penyidik_jabatan'] : 'Penyidik Pembantu Unit Resum Satreskrim Polresta Batang';
-$kasatNama    = !empty($row['bap_kasat_nama']) ? $row['bap_kasat_nama'] : 'IMAN BUDI SANTOSO, S.I.K., M.H.';
+// Nomor BAP resmi yang dicatat petugas
+$nomorBap = bapVal($row['nomor_bap']);
 
-// Data Hari & Tanggal Pemeriksaan
+// Identitas Saksi / Pelapor (murni dari DB, tanpa contoh)
+$namaSaksi       = strtoupper(bapVal($row['bap_saksi_nama'] ?: $row['nama'], $blank));
+$nik             = bapVal($row['bap_saksi_nik'] ?: $row['nik'], $blank);
+$noHp            = bapVal($row['no_hp'], '-');
+$alamat          = bapVal($row['bap_saksi_alamat'] ?: $row['alamat_pemohon'], $blank);
+$pekerjaan       = bapVal($row['bap_saksi_pekerjaan'] ?: $row['pekerjaan'], $blank);
+$tmpLahir        = bapVal($row['tempat_lahir'], $blank);
+$tglLahir        = !empty($row['tanggal_lahir']) ? date('d-m-Y', strtotime($row['tanggal_lahir'])) : $blank;
+$jenisKelamin    = bapVal($row['bap_saksi_jenis_kelamin'], $blank);
+$agama           = bapVal($row['bap_saksi_agama'], $blank);
+$kewarganegaraan = bapVal($row['bap_saksi_kewarganegaraan'], $blank);
+$pendidikan      = bapVal($row['bap_saksi_pendidikan'], $blank);
+
+// Penyidik Pemeriksa & Kasat Reskrim (murni dari catatan petugas)
+$penyidik        = bapVal($row['nama_penyidik'], $blank);
+$pangkat         = bapVal($row['pangkat_penyidik'], $blank);
+$nrp             = bapVal($row['nrp_penyidik'], $blank);
+$jabatan         = bapVal($row['bap_penyidik_jabatan'], $blank);
+$kasatNama       = bapVal($row['bap_kasat_nama'], $blank);
+$kasatPangkatNrp = trim((string)($row['bap_kasat_pangkat_nrp'] ?? ''));
+
+// Hari, Tanggal, Jam, & Ruang Pemeriksaan
 $daftarHari = ['Sunday'=>'Minggu','Monday'=>'Senin','Tuesday'=>'Selasa','Wednesday'=>'Rabu','Thursday'=>'Kamis','Friday'=>'Jumat','Saturday'=>'Sabtu'];
-$tglBapRaw = !empty($row['bap_tanggal']) ? $row['bap_tanggal'] : (!empty($row['jadwal_bap']) ? date('Y-m-d', strtotime($row['jadwal_bap'])) : date('Y-m-d'));
-$hariPemeriksaan = $daftarHari[date('l', strtotime($tglBapRaw))] ?? 'Senin';
-$tglPemeriksaanIndo = formatTanggalIndo($tglBapRaw);
-$jamPemeriksaan = !empty($row['jadwal_bap']) ? date('H.i', strtotime($row['jadwal_bap'])) . ' WIB' : '09.00 WIB';
-$ruangBap = !empty($row['ruang_bap']) ? $row['ruang_bap'] : 'Ruang Pemeriksaan Satreskrim Polresta Batang';
+$tglBapRaw = !empty($row['bap_tanggal']) ? $row['bap_tanggal'] : (!empty($row['jadwal_bap']) ? date('Y-m-d', strtotime(str_replace('T', ' ', $row['jadwal_bap']))) : date('Y-m-d'));
+$hariPemeriksaan = $daftarHari[date('l', strtotime($tglBapRaw))] ?? $blank;
+$tglPemeriksaanIndo = formatTanggalIndo($tglBapRaw, false);
+$jamPemeriksaan = !empty($row['jadwal_bap']) ? date('H.i', strtotime(str_replace('T', ' ', $row['jadwal_bap']))) . ' WIB' : $blank;
+$ruangBap = bapVal($row['ruang_bap'], $blank);
 
-// Keterangan & Kronologi
-$kronologi = !empty($row['bap_kronologi']) 
-    ? $row['bap_kronologi'] 
-    : "Bahwa pada sekitar bulan " . date('F Y') . ", pelapor bermaksud mencari dokumen tersebut di lemari penyimpanan arsip rumah pelapor, namun setelah dicari secara teliti dan menyeluruh, dokumen tersebut sudah tidak ditemukan dan diperkirakan hilang tercecer di sekitar wilayah Kabupaten Batang.";
-
-$statusJaminan = !empty($row['bap_status_jaminan']) 
-    ? $row['bap_status_jaminan'] 
-    : "Tidak pernah dijaminkan atau diagunkan pada pihak bank, leasing, koperasi, maupun perorangan manapun.";
-
-$statusSengketa = !empty($row['bap_status_sengketa']) 
-    ? $row['bap_status_sengketa'] 
-    : "Tidak dalam sengketa kepemilikan, perkara pidana, maupun perdata dengan pihak manapun.";
-
-$ketTambahan = !empty($row['bap_keterangan_tambahan']) 
-    ? $row['bap_keterangan_tambahan'] 
-    : "Keterangan yang saya berikan adalah yang sebenarnya dan sanggup dituntut secara hukum apabila memberikan keterangan palsu.";
+// Substansi Keterangan BAP (murni dari catatan penyidik)
+$waktuKehilangan  = bapVal($row['bap_waktu_kehilangan'], '');
+$tempatKehilangan = bapVal($row['bap_tempat_kehilangan'] ?: $row['tkp_kehilangan'], '');
+$kronologi        = bapVal($row['bap_kronologi'], $blank);
+$statusJaminan    = bapVal($row['bap_status_jaminan'], $blank);
+$statusSengketa   = bapVal($row['bap_status_sengketa'], $blank);
+$ketTambahan      = trim((string)($row['bap_keterangan_tambahan'] ?? ''));
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -106,7 +117,6 @@ $ketTambahan = !empty($row['bap_keterangan_tambahan'])
             font-size: 11.5pt;
             line-height: 1.4;
         }
-
         .paper {
             background: #fff;
             width: 210mm;
@@ -117,7 +127,6 @@ $ketTambahan = !empty($row['bap_keterangan_tambahan'])
             box-shadow: 0 4px 15px rgba(0,0,0,0.15);
             position: relative;
         }
-
         .kop-satuan {
             text-align: left;
             font-size: 10pt;
@@ -129,7 +138,6 @@ $ketTambahan = !empty($row['bap_keterangan_tambahan'])
             padding-bottom: 2px;
             margin-bottom: 15px;
         }
-
         .judul-pro-justitia {
             text-align: center;
             margin-top: 5px;
@@ -142,7 +150,6 @@ $ketTambahan = !empty($row['bap_keterangan_tambahan'])
             letter-spacing: 2px;
             text-decoration: underline;
         }
-
         .judul-bap {
             text-align: center;
             margin-bottom: 15px;
@@ -159,13 +166,11 @@ $ketTambahan = !empty($row['bap_keterangan_tambahan'])
             font-size: 11pt;
             font-weight: bold;
         }
-
         .paragraf-awal {
             text-align: justify;
             text-indent: 35px;
             margin-bottom: 12px;
         }
-
         .table-data {
             width: 100%;
             margin-bottom: 10px;
@@ -176,7 +181,6 @@ $ketTambahan = !empty($row['bap_keterangan_tambahan'])
             padding: 2px 0;
             font-size: 11pt;
         }
-
         .tanya-jawab {
             margin-top: 10px;
             margin-bottom: 15px;
@@ -185,28 +189,16 @@ $ketTambahan = !empty($row['bap_keterangan_tambahan'])
             margin-bottom: 8px;
             text-align: justify;
         }
-        .label-q {
-            font-weight: bold;
-            display: inline-block;
-            width: 130px;
-        }
-        .label-a {
-            font-weight: bold;
-            display: inline-block;
-            width: 130px;
-        }
         .jawaban-box {
             padding-left: 25px;
             margin-top: 2px;
         }
-
         .paragraf-tutup {
             text-align: justify;
             text-indent: 35px;
             margin-top: 15px;
             margin-bottom: 20px;
         }
-
         .ttd-container {
             width: 100%;
             margin-top: 20px;
@@ -215,7 +207,6 @@ $ketTambahan = !empty($row['bap_keterangan_tambahan'])
             text-align: center;
             font-size: 11pt;
         }
-
         .btn-panel {
             position: fixed;
             top: 20px;
@@ -240,36 +231,18 @@ $ketTambahan = !empty($row['bap_keterangan_tambahan'])
             align-items: center;
             gap: 6px;
         }
-        .btn-action:hover {
-            background: #d97706;
-        }
-        .btn-back {
-            background: #475569;
-        }
-        .btn-back:hover {
-            background: #334155;
-        }
-
+        .btn-action:hover { background: #d97706; }
+        .btn-back { background: #475569; }
+        .btn-back:hover { background: #334155; }
         @media print {
-            body {
-                background: #fff;
-                padding: 0;
-            }
-            .paper {
-                box-shadow: none;
-                margin: 0;
-                width: 100%;
-                padding: 10mm 15mm;
-            }
-            .btn-panel {
-                display: none;
-            }
+            body { background: #fff; padding: 0; }
+            .paper { box-shadow: none; margin: 0; width: 100%; padding: 10mm 15mm; }
+            .btn-panel { display: none; }
         }
     </style>
 </head>
 <body>
 
-    <!-- Panel Tombol Cetak / Navigasi -->
     <div class="btn-panel">
         <a href="dashboard_admin.php" class="btn-action btn-back">
             <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z"/></svg>
@@ -287,7 +260,7 @@ $ketTambahan = !empty($row['bap_keterangan_tambahan'])
             KEPOLISIAN NEGARA REPUBLIK INDONESIA<br>
             DAERAH JAWA TENGAH<br>
             RESOR KOTA BATANG<br>
-            SATUAN RESOLUSI KRIMINAL
+            SATUAN RESERSE KRIMINAL
         </div>
 
         <!-- PRO JUSTITIA -->
@@ -304,7 +277,7 @@ $ketTambahan = !empty($row['bap_keterangan_tambahan'])
 
         <!-- AWAL PEMERIKSAAN -->
         <p class="paragraf-awal">
-            ------- Pada hari ini <strong><?= $hariPemeriksaan ?></strong> tanggal <strong><?= $tglPemeriksaanIndo ?></strong> sekitar pukul <strong><?= $jamPemeriksaan ?></strong>, saya : -----------------------------------------------------------------------------------------------------
+            ------- Pada hari ini <strong><?= htmlspecialchars($hariPemeriksaan) ?></strong> tanggal <strong><?= htmlspecialchars($tglPemeriksaanIndo) ?></strong> sekitar pukul <strong><?= htmlspecialchars($jamPemeriksaan) ?></strong>, saya : -----------------------------------------------------------------------------------------------------
         </p>
 
         <div style="text-align:center; font-weight:bold; margin-bottom:10px;">
@@ -333,13 +306,13 @@ $ketTambahan = !empty($row['bap_keterangan_tambahan'])
                 <td>3.</td>
                 <td>Jenis Kelamin / Agama</td>
                 <td>:</td>
-                <td>Laki-laki / Perempuan &nbsp;/&nbsp; <?= htmlspecialchars($agama) ?></td>
+                <td><?= htmlspecialchars($jenisKelamin) ?> &nbsp;/&nbsp; <?= htmlspecialchars($agama) ?></td>
             </tr>
             <tr>
                 <td>4.</td>
-                <td>Kewarganegaraan</td>
+                <td>Kewarganegaraan / Pendidikan</td>
                 <td>:</td>
-                <td><?= htmlspecialchars($kewarganegaraan) ?></td>
+                <td><?= htmlspecialchars($kewarganegaraan) ?> &nbsp;/&nbsp; <?= htmlspecialchars($pendidikan) ?></td>
             </tr>
             <tr>
                 <td>5.</td>
@@ -362,7 +335,7 @@ $ketTambahan = !empty($row['bap_keterangan_tambahan'])
         </table>
 
         <p class="paragraf-awal">
-            ------- Ia diperiksa dan didengar keterangannya sebagai <strong>SAKSI / PELAPOR</strong> sehubungan dengan Laporan Kehilangan <strong><?= $isTanah ? '1 (satu) Buku Sertifikat Hak Milik (SHM) Tanah' : '1 (satu) Buku Pemilik Kendaraan Bermotor (BPKB)' ?></strong>, dengan rincian identitas obyek sebagai berikut : -------------------------------------------------------------
+            ------- Ia diperiksa dan didengar keterangannya sebagai <strong>SAKSI / PELAPOR</strong> sehubungan dengan Laporan Kehilangan <strong><?= $isTanah ? '1 (satu) Buku Sertifikat Tanah' : '1 (satu) Buku Pemilik Kendaraan Bermotor (BPKB)' ?></strong> (No. Verifikasi: <strong><?= htmlspecialchars($row['nomor_verifikasi']) ?></strong>), dengan rincian identitas obyek sebagai berikut : -------------------------------------------------------------
         </p>
 
         <!-- IDENTITAS OBYEK (BPKB / TANAH) -->
@@ -372,68 +345,68 @@ $ketTambahan = !empty($row['bap_keterangan_tambahan'])
                 <td style="width:25px;">•</td>
                 <td style="width:190px;">Nomor Sertifikat / NIB</td>
                 <td style="width:10px;">:</td>
-                <td><strong><?= htmlspecialchars($row['nomor_sertifikat'] ?? '-') ?></strong></td>
+                <td><strong><?= htmlspecialchars(bapVal($row['nomor_sertifikat'], '-')) ?></strong></td>
             </tr>
             <tr>
                 <td>•</td>
                 <td>Atas Nama Hak Milik</td>
                 <td>:</td>
-                <td><strong><?= htmlspecialchars($row['atas_nama_hak'] ?? $namaSaksi) ?></strong></td>
+                <td><strong><?= htmlspecialchars(bapVal($row['atas_nama_hak'], '-')) ?></strong></td>
             </tr>
             <tr>
                 <td>•</td>
                 <td>Status Hak Tanah</td>
                 <td>:</td>
-                <td><?= htmlspecialchars($row['status_tanah'] ?? 'Hak Milik (SHM)') ?></td>
+                <td><?= htmlspecialchars(bapVal($row['status_tanah'], '-')) ?></td>
             </tr>
             <tr>
                 <td>•</td>
                 <td>Luas Tanah</td>
                 <td>:</td>
-                <td><?= htmlspecialchars($row['luas_tanah'] ?? '-') ?> m²</td>
+                <td><?= !empty($row['luas_tanah']) ? htmlspecialchars($row['luas_tanah']) . ' m²' : '-' ?></td>
             </tr>
             <tr>
                 <td>•</td>
                 <td>Letak / Lokasi Tanah</td>
                 <td>:</td>
-                <td><?= htmlspecialchars($row['lokasi_tanah'] ?? '-') ?></td>
+                <td><?= htmlspecialchars(bapVal($row['lokasi_tanah'], '-')) ?></td>
             </tr>
             <?php else: ?>
             <tr>
                 <td style="width:25px;">•</td>
                 <td style="width:190px;">Nomor Polisi (Nopol)</td>
                 <td style="width:10px;">:</td>
-                <td><strong><?= htmlspecialchars(strtoupper($row['nopol'] ?? '-')) ?></strong></td>
+                <td><strong><?= htmlspecialchars(strtoupper(bapVal($row['nopol'], '-'))) ?></strong></td>
             </tr>
             <tr>
                 <td>•</td>
                 <td>Atas Nama Pemilik (STNK)</td>
                 <td>:</td>
-                <td><strong><?= htmlspecialchars(strtoupper($row['atas_nama_stnk'] ?? $namaSaksi)) ?></strong></td>
+                <td><strong><?= htmlspecialchars(strtoupper(bapVal($row['atas_nama_stnk'], '-'))) ?></strong></td>
             </tr>
             <tr>
                 <td>•</td>
                 <td>Merek / Tipe / Tahun</td>
                 <td>:</td>
-                <td><?= htmlspecialchars(strtoupper($row['merek'] ?? '-')) ?> &nbsp;/&nbsp; Tahun <?= htmlspecialchars($row['tahun_kendaraan'] ?? '-') ?></td>
+                <td><?= htmlspecialchars(strtoupper(bapVal($row['merek'], '-'))) ?> &nbsp;/&nbsp; Tahun <?= htmlspecialchars(bapVal($row['tahun_kendaraan'], '-')) ?></td>
             </tr>
             <tr>
                 <td>•</td>
                 <td>Nomor Rangka</td>
                 <td>:</td>
-                <td><?= htmlspecialchars(strtoupper($row['no_rangka'] ?? '-')) ?></td>
+                <td><?= htmlspecialchars(strtoupper(bapVal($row['no_rangka'], '-'))) ?></td>
             </tr>
             <tr>
                 <td>•</td>
                 <td>Nomor Mesin</td>
                 <td>:</td>
-                <td><?= htmlspecialchars(strtoupper($row['no_mesin'] ?? '-')) ?></td>
+                <td><?= htmlspecialchars(strtoupper(bapVal($row['no_mesin'], '-'))) ?></td>
             </tr>
             <tr>
                 <td>•</td>
                 <td>Warna Kendaraan</td>
                 <td>:</td>
-                <td><?= htmlspecialchars(strtoupper($row['warna'] ?? '-')) ?></td>
+                <td><?= htmlspecialchars(strtoupper(bapVal($row['warna'], '-'))) ?></td>
             </tr>
             <?php endif; ?>
         </table>
@@ -454,42 +427,46 @@ $ketTambahan = !empty($row['bap_keterangan_tambahan'])
             <div class="item-tanya">
                 <strong>02.</strong> Dalam perkara apakah Saudara saat ini dimintai keterangan oleh Penyidik Satreskrim Polresta Batang ? --------------------------------------------------------------------------------------------------<br>
                 <div class="jawaban-box">
-                    <strong>------ 02. Jawaban :</strong> Saya dimintai keterangan sehubungan dengan permohonan penerbitan Berita Acara Pemeriksaan Kehilangan <strong><?= $isTanah ? 'Sertifikat Tanah Hak Milik' : 'Buku Pemilik Kendaraan Bermotor (BPKB)' ?></strong> milik saya yang hilang.
+                    <strong>------ 02. Jawaban :</strong> Saya dimintai keterangan sehubungan dengan permohonan penerbitan Berita Acara Pemeriksaan Kehilangan <strong><?= $isTanah ? 'Sertifikat Tanah' : 'Buku Pemilik Kendaraan Bermotor (BPKB)' ?></strong> yang dilaporkan hilang.
                 </div>
             </div>
 
             <div class="item-tanya">
-                <strong>03.</strong> Jelaskan secara singkat dan jelas bagaimana kronologis serta kapan Saudara mengetahui bahwa dokumen tersebut telah hilang ? -------------------------------------------------------------------------<br>
+                <strong>03.</strong> Jelaskan secara singkat dan jelas bagaimana kronologis serta kapan dan di mana Saudara mengetahui bahwa dokumen tersebut telah hilang ? ---------------------------------------------------------------<br>
                 <div class="jawaban-box">
-                    <strong>------ 03. Jawaban :</strong> <?= htmlspecialchars($kronologi) ?> -------------------------------------------------------
+                    <strong>------ 03. Jawaban :</strong>
+                    <?php if ($waktuKehilangan !== '' || $tempatKehilangan !== ''): ?>
+                        (Perkiraan Waktu: <?= htmlspecialchars($waktuKehilangan !== '' ? $waktuKehilangan : '-') ?>; Lokasi: <?= htmlspecialchars($tempatKehilangan !== '' ? $tempatKehilangan : '-') ?>).
+                    <?php endif; ?>
+                    <?= nl2br(htmlspecialchars($kronologi)) ?> -------------------------------------------------------
                 </div>
             </div>
 
             <div class="item-tanya">
                 <strong>04.</strong> Apakah dokumen yang dilaporkan hilang tersebut pernah Saudara jaminkan, gadaikan, atau diagunkan pada pihak perbankan, leasing, koperasi simpan pinjam, maupun pihak ketiga lainnya ? -----<br>
                 <div class="jawaban-box">
-                    <strong>------ 04. Jawaban :</strong> <strong><?= htmlspecialchars($statusJaminan) ?></strong> -----------------------------------------
+                    <strong>------ 04. Jawaban :</strong> <strong><?= nl2br(htmlspecialchars($statusJaminan)) ?></strong> -----------------------------------------
                 </div>
             </div>
 
             <div class="item-tanya">
                 <strong>05.</strong> Apakah obyek <?= $isTanah ? 'tanah' : 'kendaraan' ?> tersebut saat ini sedang dalam sengketa kepemilikan, perebutan hak waris, sita jaminan pengadilan, atau tersangkut perkara pidana / perdata ? --<br>
                 <div class="jawaban-box">
-                    <strong>------ 05. Jawaban :</strong> <strong><?= htmlspecialchars($statusSengketa) ?></strong> ----------------------------------------
+                    <strong>------ 05. Jawaban :</strong> <strong><?= nl2br(htmlspecialchars($statusSengketa)) ?></strong> ----------------------------------------
                 </div>
             </div>
 
             <div class="item-tanya">
-                <strong>06.</strong> Apakah Saudara telah melengkapi seluruh persyaratan formal seperti Surat Keterangan <?= $isTanah ? 'Pendaftaran Tanah (SKPT) dari BPN, Surat Keterangan Desa' : 'Cek Fisik Samsat, Iklan Media Massa / Koran 3x, Surat Bebas Agunan Bank & Leasing' ?> ? -------<br>
+                <strong>06.</strong> Apakah Saudara telah melengkapi seluruh persyaratan formal seperti <?= $isTanah ? 'Surat Keterangan Pendaftaran Tanah (SKPT) dari BPN, Surat Keterangan Desa, KTP/KK, dan Pernyataan Tidak Sengketa' : 'STPL Polri, STNK, Surat Pernyataan Bermaterai, Bukti Iklan Media Cetak 3x, Surat Bebas Agunan Bank & Leasing, serta Cek Fisik Ranmor' ?> ? -------<br>
                 <div class="jawaban-box">
-                    <strong>------ 06. Jawaban :</strong> Ya, seluruh berkas persyaratan fisik asli dan fotokopi telah saya lengkapi dan serahkan kepada Penyidik untuk diperiksa keabsahannya. ---------------------------------
+                    <strong>------ 06. Jawaban :</strong> Ya, seluruh berkas persyaratan yang dipersyaratkan telah saya lengkapi dan serahkan kepada Penyidik untuk diperiksa keabsahannya. ---------------------------------
                 </div>
             </div>
 
             <div class="item-tanya">
                 <strong>07.</strong> Apakah masih ada keterangan atau fakta lain yang ingin Saudara sampaikan kepada Penyidik ? ------------------------------------------------------------------------------------------------------------<br>
                 <div class="jawaban-box">
-                    <strong>------ 07. Jawaban :</strong> <?= htmlspecialchars($ketTambahan) ?> -------------------------------------------------------
+                    <strong>------ 07. Jawaban :</strong> <?= $ketTambahan !== '' ? nl2br(htmlspecialchars($ketTambahan)) : '-' ?> -------------------------------------------------------
                 </div>
             </div>
 
@@ -526,8 +503,10 @@ $ketTambahan = !empty($row['bap_keterangan_tambahan'])
                     Mengetahui,<br>
                     <strong>KEPALA SATUAN RESERSE KRIMINAL POLRESTA BATANG</strong>
                     <br><br><br><br><br>
-                    <strong><u><?= htmlspecialchars($kasatNama) ?></u></strong><br>
-                    KOMPOL NRP 84051289
+                    <strong><u><?= htmlspecialchars($kasatNama) ?></u></strong>
+                    <?php if ($kasatPangkatNrp !== ''): ?>
+                    <br><?= htmlspecialchars($kasatPangkatNrp) ?>
+                    <?php endif; ?>
                 </td>
             </tr>
         </table>

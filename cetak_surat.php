@@ -8,6 +8,7 @@ require_once __DIR__ . '/koneksi.php';
 
 // Pastikan hanya admin yang dapat mengakses dan mencetak dokumen resmi ini
 if (!isset($_SESSION['user_role']) || $_SESSION['user_role'] !== 'admin') {
+    http_response_code(403);
     die("<div style='font-family:sans-serif; text-align:center; padding:50px;'>
         <h2 style='color:#dc2626;'>Akses Ditolak!</h2>
         <p>Halaman cetak Surat Kehilangan resmi hanya dapat diakses oleh Administrator / Petugas Satreskrim Polresta Batang.</p>
@@ -18,6 +19,7 @@ if (!isset($_SESSION['user_role']) || $_SESSION['user_role'] !== 'admin') {
 
 $id = (int)($_GET['id'] ?? 0);
 if (!$id) {
+    http_response_code(400);
     die("ID pengajuan tidak valid.");
 }
 
@@ -26,7 +28,13 @@ $stmt->execute(['id' => $id]);
 $row = $stmt->fetch();
 
 if (!$row) {
+    http_response_code(404);
     die("Data pengajuan tidak ditemukan.");
+}
+
+if (($row['jenis_layanan'] ?? 'STNK') !== 'STNK') {
+    http_response_code(400);
+    die("Format cetak SKTLK hanya untuk layanan Kehilangan STNK. Untuk BPKB dan Sertifikat Tanah gunakan cetak BAP.");
 }
 
 // Konversi bulan ke Romawi untuk nomor surat dinas
