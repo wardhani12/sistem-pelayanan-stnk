@@ -79,6 +79,30 @@ unset($pRow);
 
 // Ambil data Feedback IKM
 $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->fetchAll();
+
+// Daftar tahun tersedia untuk Rekap Bulanan
+$tahunList = [];
+try {
+    $yrRows = $pdo->query("SELECT DISTINCT YEAR(`created_at`) AS thn FROM `pengajuan` WHERE `created_at` IS NOT NULL ORDER BY thn DESC")->fetchAll();
+    foreach ($yrRows as $yr) {
+        if (!empty($yr['thn'])) {
+            $tahunList[] = (int)$yr['thn'];
+        }
+    }
+} catch (Throwable $e) {
+    // Abaikan jika gagal
+}
+$tahunSekarang = (int)date('Y');
+if (!in_array($tahunSekarang, $tahunList, true)) {
+    array_unshift($tahunList, $tahunSekarang);
+}
+rsort($tahunList);
+$bulanSekarang = (int)date('n');
+$daftarBulanRekap = [
+    1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+    5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+    9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+];
 ?>
 <!DOCTYPE html>
 <html lang="id" class="h-full">
@@ -213,6 +237,46 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
                     <h4 class="text-3xl font-extrabold text-rose-600 mt-1"><?= $totalPerbaikan ?></h4>
                 </div>
                 <div class="bg-rose-50 text-rose-600 p-3.5 rounded-xl text-xl"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            </div>
+        </div>
+
+        <!-- Panel Rekap Laporan Bulanan (Download Excel & Cetak PDF) -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex items-start gap-3">
+                    <div class="bg-emerald-50 text-emerald-700 p-3 rounded-xl text-lg shrink-0">
+                        <i class="fa-solid fa-file-excel"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-extrabold text-polriBlue">Unduh Rekap Laporan Bulanan &amp; Tahunan</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Pilih periode dan layanan untuk mengunduh rekap Excel atau cetak PDF berkop Satreskrim. Data asli di database tetap tersimpan permanen.</p>
+                    </div>
+                </div>
+                <form method="GET" action="export_rekap.php" class="flex flex-wrap items-center gap-2">
+                    <select name="bulan" aria-label="Pilih Bulan Rekap" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 focus:outline-none focus:border-polriBlue">
+                        <option value="all">Semua Bulan (1 Tahun)</option>
+                        <?php foreach ($daftarBulanRekap as $numBln => $nmBln): ?>
+                            <option value="<?= $numBln ?>" <?= $numBln === $bulanSekarang ? 'selected' : '' ?>><?= $nmBln ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <select name="tahun" aria-label="Pilih Tahun Rekap" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 focus:outline-none focus:border-polriBlue">
+                        <?php foreach ($tahunList as $thnOpt): ?>
+                            <option value="<?= $thnOpt ?>" <?= $thnOpt === $tahunSekarang ? 'selected' : '' ?>><?= $thnOpt ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <select name="layanan" aria-label="Pilih Layanan Rekap" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 focus:outline-none focus:border-polriBlue">
+                        <option value="ALL">Semua Layanan</option>
+                        <option value="STNK">Kehilangan STNK</option>
+                        <option value="BPKB">Kehilangan BPKB</option>
+                        <option value="SERTIFIKAT_TANAH">Sertifikat Tanah</option>
+                    </select>
+                    <button type="submit" name="format" value="excel" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs transition shadow-sm flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-arrow-down"></i> Download Excel
+                    </button>
+                    <button type="submit" name="format" value="pdf" formtarget="_blank" class="bg-polriBlue hover:bg-polriBlue-dark text-white font-bold px-3.5 py-2 rounded-xl text-xs transition shadow-sm flex items-center gap-1.5">
+                        <i class="fa-solid fa-print"></i> Cetak / PDF
+                    </button>
+                </form>
             </div>
         </div>
 
