@@ -13,3 +13,7 @@ Thumbs.db
 # Konfigurasi lokal khusus (jika dipisah)
 config.local.php
 
+# File paparan PPT/PDF (untuk presentasi, tidak perlu dideploy ke hosting)
+dokumen_paparan/
+
+

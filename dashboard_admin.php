@@ -385,19 +385,19 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
                                                 <i class="fa-solid fa-clipboard-check"></i> Verifikasi
                                             </button>
 
+                                            <!-- Tombol Isi / Cetak BAP (Berlaku untuk STNK, BPKB, & Sertifikat Tanah) -->
+                                            <button type="button"
+                                                onclick="openBapModal(<?= $row['id'] ?>)"
+                                                class="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 shadow-sm" title="Isi keterangan masyarakat & cetak Berita Acara Pemeriksaan (BAP)">
+                                                <i class="fa-solid fa-file-signature"></i> Isi / Cetak BAP
+                                            </button>
+
                                             <?php if ($jenisLayanan === 'STNK'): ?>
                                                 <!-- STNK: Cetak Surat SKTLK -->
-                                                <button type="button" 
-                                                    onclick="openSuratModal(<?= $row['id'] ?>)" 
+                                                <button type="button"
+                                                    onclick="openSuratModal(<?= $row['id'] ?>)"
                                                     class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 shadow-sm" title="Buka form & cetak SKTLK STNK">
                                                     <i class="fa-solid fa-print"></i> Cetak SKTLK
-                                                </button>
-                                            <?php else: ?>
-                                                <!-- BPKB & TANAH: Form BAP & Cetak BAP -->
-                                                <button type="button" 
-                                                    onclick="openBapModal(<?= $row['id'] ?>)" 
-                                                    class="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 shadow-sm" title="Isi keterangan & cetak Berita Acara Pemeriksaan (BAP)">
-                                                    <i class="fa-solid fa-file-signature"></i> Isi / Cetak BAP
                                                 </button>
                                             <?php endif; ?>
 
@@ -876,6 +876,12 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
                         <input type="text" id="bap_nomor" required placeholder="Contoh: BA / 015 / XI / 2026 / Reskrim" class="w-full bg-white border border-amber-300 rounded-lg px-3 py-2 text-xs font-mono font-bold text-slate-800 focus:outline-none focus:border-amber-600">
                     </div>
 
+                    <!-- Fokus Pemeriksaan Khusus BPKB (Bebas Jaminan Bank / Leasing) -->
+                    <div id="bap_bpkb_focus_note" class="hidden bg-blue-50 border-l-4 border-polriBlue p-3 rounded-r-xl text-[11px] text-slate-700 leading-relaxed">
+                        <strong class="text-polriBlue block mb-0.5"><i class="fa-solid fa-building-columns mr-1"></i> Fokus Pemeriksaan Satreskrim (Kehilangan BPKB):</strong>
+                        Pastikan pada pemeriksaan dan <strong>Pertanyaan 04 (Status Agunan/Jaminan)</strong> tercatat jelas bahwa BPKB yang dilaporkan hilang <strong>tidak sedang dijaminkan/diagunkan di Bank maupun Leasing</strong> (didukung surat keterangan bebas agunan dari minimal 3 Bank dan 3 Leasing).
+                    </div>
+
                     <!-- 1. DATA PEMERIKSAAN & SAKSI -->
                     <div class="space-y-3">
                         <h4 class="font-bold text-slate-700 uppercase border-b pb-1 text-[11px] flex items-center gap-1.5">
@@ -1053,15 +1059,16 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
                 ? `SHM: ${row.nomor_sertifikat || '-'} | A.N: ${row.atas_nama_hak || row.nama} (${row.lokasi_tanah || '-'})`
                 : `${row.nopol || '-'} | ${row.merek || '-'} (${row.polsek_pengantar || '-'})`;
 
-            // Sesuaikan pilihan status berdasarkan jenis layanan
+            // Sesuaikan pilihan status berdasarkan jenis layanan (ketiga layanan mendukung Jadwal BAP)
             const statusSelect = document.getElementById('modal_status_val');
+            const isBapOnly = (jenis === 'BPKB' || jenis === 'SERTIFIKAT_TANAH');
             Array.from(statusSelect.options).forEach(opt => {
-                if (isBap) {
+                if (isBapOnly) {
                     opt.hidden = (opt.value === 'Diverifikasi/Selesai');
                     opt.disabled = (opt.value === 'Diverifikasi/Selesai');
                 } else {
-                    opt.hidden = (opt.value === 'Terverifikasi / Siap BAP');
-                    opt.disabled = (opt.value === 'Terverifikasi / Siap BAP');
+                    opt.hidden = false;
+                    opt.disabled = false;
                 }
             });
             statusSelect.value = row.status_verifikasi;
@@ -1431,18 +1438,30 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
             window.open(`cetak_surat.php?id=${id}`, '_blank');
         }
 
-        // Buka Modal Form & Editor BAP (BPKB / Sertifikat Tanah) — TANPA DATA CONTOH OTOMATIS
+        // Buka Modal Form & Editor BAP (STNK / BPKB / Sertifikat Tanah) — TANPA DATA CONTOH OTOMATIS
         function openBapModal(idOrRow) {
             const row = getRowData(idOrRow);
             if (!row || !row.id) {
                 showToast('Data permohonan tidak ditemukan.', 'error');
                 return;
             }
-            if (row.status_verifikasi !== 'Terverifikasi / Siap BAP' && row.status_verifikasi !== 'Selesai') {
+            const allowedBapStatuses = (row.jenis_layanan === 'STNK')
+                ? ['Terverifikasi / Siap BAP', 'Diverifikasi/Selesai', 'Selesai']
+                : ['Terverifikasi / Siap BAP', 'Selesai'];
+            if (!allowedBapStatuses.includes(row.status_verifikasi)) {
                 showToast('Berkas harus diverifikasi dan dijadwalkan BAP terlebih dahulu sebelum mengisi BAP!', 'error');
                 return;
             }
             window.currentBapRow = row;
+
+            const focusBox = document.getElementById('bap_bpkb_focus_note');
+            if (focusBox) {
+                if (row.jenis_layanan === 'BPKB') {
+                    focusBox.classList.remove('hidden');
+                } else {
+                    focusBox.classList.add('hidden');
+                }
+            }
 
             document.getElementById('bap_id').value = row.id;
             document.getElementById('bap_verif_badge').innerText = `${row.nomor_verifikasi} (${row.jenis_layanan || 'BPKB'})`;

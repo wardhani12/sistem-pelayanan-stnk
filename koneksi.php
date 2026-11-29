@@ -206,10 +206,12 @@ function isPengajuanOwnedByCurrentUser(array $row) {
 }
 
 /**
- * Helper: Apakah layanan menggunakan alur Berita Acara Pemeriksaan (BAP)?
+ * Helper: Apakah layanan mendukung alur Berita Acara Pemeriksaan (BAP)?
+ * Sesuai SOP Satreskrim: ketiga layanan (STNK, BPKB, Sertifikat Tanah) mendukung
+ * penjadwalan BAP, pencatatan keterangan masyarakat, & cetak langsung oleh admin.
  */
 function isBapService($jenis) {
-    return in_array($jenis, ['BPKB', 'SERTIFIKAT_TANAH'], true);
+    return in_array($jenis, ['STNK', 'BPKB', 'SERTIFIKAT_TANAH'], true);
 }
 
 /**
@@ -247,21 +249,21 @@ function getDaftarLayanan() {
     return [
         'STNK' => [
             'nama' => 'Kehilangan STNK',
-            'deskripsi' => 'Penerbitan Surat Keterangan Tanda Lapor Kehilangan (SKTLK) STNK Ranmor untuk keperluan pengurusan duplikat di SAMSAT.',
+            'deskripsi' => 'Verifikasi persyaratan kehilangan STNK, penjadwalan BAP di Satreskrim, pencatatan keterangan pemohon, serta penerbitan BAP / SKTLK STNK.',
             'icon' => 'fa-solid fa-id-card',
             'color' => 'blue',
-            'output_dokumen' => 'Surat Keterangan Kehilangan (SKTLK)'
+            'output_dokumen' => 'Berita Acara Pemeriksaan (BAP) & SKTLK STNK'
         ],
         'BPKB' => [
             'nama' => 'Kehilangan BPKB (Perpol No. 7 Th 2021)',
-            'deskripsi' => 'Pemeriksaan Berita Acara Pemeriksaan (BAP) Penyidik & verifikasi berkas pengajuan awal kehilangan BPKB untuk pengurusan BPKB duplikat di Satlantas / Samsat.',
+            'deskripsi' => 'Verifikasi persyaratan pengajuan awal dan pemeriksaan BAP Satreskrim yang berfokus memastikan BPKB tidak sedang dijaminkan/diagunkan di Bank maupun Leasing.',
             'icon' => 'fa-solid fa-book-bookmark',
             'color' => 'amber',
             'output_dokumen' => 'Berita Acara Pemeriksaan (BAP) Penyidik Polri'
         ],
         'SERTIFIKAT_TANAH' => [
             'nama' => 'Kehilangan Sertifikat Tanah',
-            'deskripsi' => 'Pemeriksaan saksi/pelapor & penerbitan BAP Satreskrim terkait sertifikat tanah hilang untuk pengurusan sertifikat pengganti di Kantor Pertanahan (BPN).',
+            'deskripsi' => 'Verifikasi ceklis persyaratan BPN/Desa, penjadwalan BAP di kantor Satreskrim, pencatatan keterangan pemohon, dan penerbitan BAP untuk pengurusan sertifikat pengganti di BPN.',
             'icon' => 'fa-solid fa-landmark',
             'color' => 'emerald',
             'output_dokumen' => 'Berita Acara Pemeriksaan (BAP) & Rekomendasi Satreskrim'

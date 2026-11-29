@@ -54,6 +54,20 @@ if (!isBapRecorded($row)) {
 }
 
 $isTanah = ($jenis === 'SERTIFIKAT_TANAH');
+$isStnk  = ($jenis === 'STNK');
+$isBpkb  = ($jenis === 'BPKB');
+$judulObyekHeader = $isTanah ? 'SERTIFIKAT TANAH' : ($isStnk ? 'STNK KENDARAAN BERMOTOR' : 'BPKB KENDARAAN BERMOTOR');
+$namaDokumenHilang = $isTanah
+    ? '1 (satu) Buku Sertifikat Tanah'
+    : ($isStnk ? '1 (satu) Lembar Surat Tanda Nomor Kendaraan (STNK)' : '1 (satu) Buku Pemilik Kendaraan Bermotor (BPKB)');
+$namaDokumenRingkas = $isTanah
+    ? 'Sertifikat Tanah'
+    : ($isStnk ? 'Surat Tanda Nomor Kendaraan (STNK)' : 'Buku Pemilik Kendaraan Bermotor (BPKB)');
+$daftarSyaratFormal = $isTanah
+    ? 'Surat Keterangan Pendaftaran Tanah (SKPT) dari BPN, Surat Keterangan Desa, KTP/KK, dan Pernyataan Tidak Sengketa'
+    : ($isStnk
+        ? 'Surat Laporan Kehilangan dari Polsek Pengantar, Bukti Siaran Radio, Fotokopi BPKB / Keterangan Leasing, dan Fotokopi KTP'
+        : 'STPL Polri, STNK, Surat Pernyataan Bermaterai, Bukti Iklan Media Cetak 3x, Surat Keterangan Tidak Diagunkan dari minimal 3 Bank & 3 Leasing, serta Hasil Cek Fisik Ranmor');
 $blank = '___________________________';
 
 function bapVal($value, $fallback = '___________________________') {
@@ -271,7 +285,7 @@ $ketTambahan      = trim((string)($row['bap_keterangan_tambahan'] ?? ''));
         <!-- JUDUL BAP -->
         <div class="judul-bap">
             <h4>BERITA ACARA PEMERIKSAAN</h4>
-            <p>( SAKSI / PELAPOR KEHILANGAN <?= $isTanah ? 'SERTIFIKAT TANAH' : 'BPKB KENDARAAN BERMOTOR' ?> )</p>
+            <p>( SAKSI / PELAPOR KEHILANGAN <?= $judulObyekHeader ?> )</p>
             <p style="font-weight:normal; font-size:10.5pt; margin-top:2px;">Nomor : <?= htmlspecialchars($nomorBap) ?></p>
         </div>
 
@@ -335,7 +349,7 @@ $ketTambahan      = trim((string)($row['bap_keterangan_tambahan'] ?? ''));
         </table>
 
         <p class="paragraf-awal">
-            ------- Ia diperiksa dan didengar keterangannya sebagai <strong>SAKSI / PELAPOR</strong> sehubungan dengan Laporan Kehilangan <strong><?= $isTanah ? '1 (satu) Buku Sertifikat Tanah' : '1 (satu) Buku Pemilik Kendaraan Bermotor (BPKB)' ?></strong> (No. Verifikasi: <strong><?= htmlspecialchars($row['nomor_verifikasi']) ?></strong>), dengan rincian identitas obyek sebagai berikut : -------------------------------------------------------------
+            ------- Ia diperiksa dan didengar keterangannya sebagai <strong>SAKSI / PELAPOR</strong> sehubungan dengan Laporan Kehilangan <strong><?= $namaDokumenHilang ?></strong> (No. Verifikasi: <strong><?= htmlspecialchars($row['nomor_verifikasi']) ?></strong>)<?= $isBpkb ? ', khususnya guna memastikan bahwa BPKB yang dilaporkan hilang tersebut tidak sedang dalam status jaminan/agunan pada pihak Bank maupun Lembaga Pembiayaan (Leasing)' : '' ?>, dengan rincian identitas obyek sebagai berikut : -------------------------------------------------------------
         </p>
 
         <!-- IDENTITAS OBYEK (BPKB / TANAH) -->
@@ -427,7 +441,7 @@ $ketTambahan      = trim((string)($row['bap_keterangan_tambahan'] ?? ''));
             <div class="item-tanya">
                 <strong>02.</strong> Dalam perkara apakah Saudara saat ini dimintai keterangan oleh Penyidik Satreskrim Polresta Batang ? --------------------------------------------------------------------------------------------------<br>
                 <div class="jawaban-box">
-                    <strong>------ 02. Jawaban :</strong> Saya dimintai keterangan sehubungan dengan permohonan penerbitan Berita Acara Pemeriksaan Kehilangan <strong><?= $isTanah ? 'Sertifikat Tanah' : 'Buku Pemilik Kendaraan Bermotor (BPKB)' ?></strong> yang dilaporkan hilang.
+                    <strong>------ 02. Jawaban :</strong> Saya dimintai keterangan sehubungan dengan permohonan penerbitan Berita Acara Pemeriksaan Kehilangan <strong><?= $namaDokumenRingkas ?></strong> yang dilaporkan hilang<?= $isBpkb ? ' serta klarifikasi bahwa BPKB tersebut tidak sedang dijaminkan pada pihak Bank maupun Leasing' : '' ?>.
                 </div>
             </div>
 
@@ -443,7 +457,7 @@ $ketTambahan      = trim((string)($row['bap_keterangan_tambahan'] ?? ''));
             </div>
 
             <div class="item-tanya">
-                <strong>04.</strong> Apakah dokumen yang dilaporkan hilang tersebut pernah Saudara jaminkan, gadaikan, atau diagunkan pada pihak perbankan, leasing, koperasi simpan pinjam, maupun pihak ketiga lainnya ? -----<br>
+                <strong>04.</strong> <?= $isBpkb ? 'Apakah BPKB kendaraan bermotor yang dilaporkan hilang tersebut sedang atau pernah Saudara jaminkan/agunkan pada pihak Bank (BRI, BNI, BCA, Mandiri, dll.), Perusahaan Pembiayaan/Leasing, koperasi, maupun pihak ketiga lainnya ?' : 'Apakah dokumen yang dilaporkan hilang tersebut pernah Saudara jaminkan, gadaikan, atau diagunkan pada pihak perbankan, leasing, koperasi simpan pinjam, maupun pihak ketiga lainnya ?' ?> -----<br>
                 <div class="jawaban-box">
                     <strong>------ 04. Jawaban :</strong> <strong><?= nl2br(htmlspecialchars($statusJaminan)) ?></strong> -----------------------------------------
                 </div>
@@ -457,7 +471,7 @@ $ketTambahan      = trim((string)($row['bap_keterangan_tambahan'] ?? ''));
             </div>
 
             <div class="item-tanya">
-                <strong>06.</strong> Apakah Saudara telah melengkapi seluruh persyaratan formal seperti <?= $isTanah ? 'Surat Keterangan Pendaftaran Tanah (SKPT) dari BPN, Surat Keterangan Desa, KTP/KK, dan Pernyataan Tidak Sengketa' : 'STPL Polri, STNK, Surat Pernyataan Bermaterai, Bukti Iklan Media Cetak 3x, Surat Bebas Agunan Bank & Leasing, serta Cek Fisik Ranmor' ?> ? -------<br>
+                <strong>06.</strong> Apakah Saudara telah melengkapi seluruh persyaratan formal seperti <?= $daftarSyaratFormal ?> ? -------<br>
                 <div class="jawaban-box">
                     <strong>------ 06. Jawaban :</strong> Ya, seluruh berkas persyaratan yang dipersyaratkan telah saya lengkapi dan serahkan kepada Penyidik untuk diperiksa keabsahannya. ---------------------------------
                 </div>

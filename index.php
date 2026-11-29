@@ -462,8 +462,9 @@ if ($isLoggedIn && !$isAdmin) {
 
                     <!-- KONTEN PERSYARATAN: 2. BPKB -->
                     <div id="req-content-bpkb" class="req-service-content hidden space-y-5">
-                        <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl text-xs text-amber-950">
-                            <strong>Dasar Hukum:</strong> Perpol No. 7 Tahun 2021 tentang Registrasi dan Identifikasi Kendaraan Bermotor (BPKB Duplikat/Hilang). Persyaratan dipisahkan menjadi <strong>Dokumen Pengajuan Awal</strong> dan <strong>Dokumen Hasil Proses Satreskrim (BAP)</strong>:
+                        <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl text-xs text-amber-950 space-y-1">
+                            <p><strong>Dasar Hukum:</strong> Perpol No. 7 Tahun 2021 tentang Registrasi dan Identifikasi Kendaraan Bermotor (BPKB Duplikat/Hilang). Persyaratan dipisahkan menjadi <strong>Dokumen Pengajuan Awal</strong> dan <strong>Dokumen Hasil Proses Satreskrim (BAP)</strong>.</p>
+                            <p><strong>Fokus Pemeriksaan Satreskrim:</strong> Memverifikasi dan memastikan bahwa BPKB yang dilaporkan hilang <strong>tidak sedang dalam status jaminan/agunan di pihak Bank maupun Lembaga Pembiayaan (Leasing)</strong>.</p>
                         </div>
                         <div class="space-y-2">
                             <h4 class="text-xs font-bold uppercase text-amber-900">A. Dokumen Pengajuan Awal (Diunggah Pemohon)</h4>
@@ -572,7 +573,7 @@ if ($isLoggedIn && !$isAdmin) {
                                     <input type="radio" name="jenis_layanan" value="STNK" checked onchange="handleServiceChange('STNK')" class="text-polriBlue focus:ring-polriBlue">
                                     <div>
                                         <strong class="text-xs text-slate-800 block"><i class="fa-solid fa-motorcycle text-polriBlue mr-1"></i> Kehilangan STNK</strong>
-                                        <span class="text-[10px] text-slate-500">4 Dokumen + SKTLK</span>
+                                        <span class="text-[10px] text-slate-500">4 Dokumen + Jadwal BAP / SKTLK</span>
                                     </div>
                                 </label>
                                 <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-white cursor-pointer transition service-radio-card" id="card_layanan_BPKB">

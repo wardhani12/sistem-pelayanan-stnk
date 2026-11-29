@@ -234,7 +234,7 @@ switch ($action) {
         }
 
         $jenis = $pengajuan['jenis_layanan'] ?? 'STNK';
-        $isBap = isBapService($jenis);
+        $isBapOnly = in_array($jenis, ['BPKB', 'SERTIFIKAT_TANAH'], true);
         $docsConfig = getPersyaratanLayanan($jenis, $pengajuan);
 
         // Gabungkan checklist dari JSON dan/atau field check_* secara konsisten (tanpa prefix check_)
@@ -256,12 +256,7 @@ switch ($action) {
         }
 
         // Validasi alur status sesuai jenis layanan
-        if (!$isBap && $status === 'Terverifikasi / Siap BAP') {
-            http_response_code(400);
-            echo json_encode(['success' => false, 'message' => 'Layanan STNK tidak menggunakan jadwal BAP. Gunakan status "Diverifikasi/Selesai".']);
-            exit;
-        }
-        if ($isBap && $status === 'Diverifikasi/Selesai') {
+        if ($isBapOnly && $status === 'Diverifikasi/Selesai') {
             http_response_code(400);
             echo json_encode(['success' => false, 'message' => 'Untuk layanan BPKB / Sertifikat Tanah, tetapkan status "Terverifikasi / Siap BAP" terlebih dahulu, lalu selesaikan setelah pencatatan BAP.']);
             exit;
@@ -283,8 +278,8 @@ switch ($action) {
                     if (empty($checklistMap[$doc['key']])) {
                         $uncheckedRequired[] = $doc['label'];
                     }
-                    // Untuk layanan BAP (BPKB / Sertifikat Tanah), pastikan file wajib memang sudah diunggah
-                    if ($isBap && empty($pengajuan[$doc['id']])) {
+                    // Untuk layanan BPKB / Sertifikat Tanah, pastikan file wajib memang sudah diunggah
+                    if ($isBapOnly && empty($pengajuan[$doc['id']])) {
                         $missingFilesRequired[] = $doc['label'];
                     }
                 }
@@ -307,11 +302,11 @@ switch ($action) {
             }
         }
 
-        // Gate logic khusus layanan BAP (BPKB / Sertifikat Tanah)
+        // Gate logic penjadwalan BAP (berlaku untuk STNK, BPKB, & Sertifikat Tanah)
         $jadwalBapSave = $pengajuan['jadwal_bap'];
         $ruangBapSave  = $ruangBap !== '' ? $ruangBap : ($pengajuan['ruang_bap'] ?: 'Ruang Pemeriksaan Satreskrim Polresta Batang');
 
-        if ($isBap && $status === 'Terverifikasi / Siap BAP') {
+        if ($status === 'Terverifikasi / Siap BAP') {
             $jadwalNorm = normalizeJadwalBap($jadwalBapRaw);
             if ($jadwalNorm === '') {
                 http_response_code(400);
@@ -353,21 +348,19 @@ switch ($action) {
             $jadwalBapSave = $jadwalNorm;
         }
 
-        if ($isBap && $status === 'Selesai') {
+        if ($status === 'Selesai') {
             if (!isBapRecorded($pengajuan)) {
                 http_response_code(400);
                 echo json_encode([
                     'success' => false,
-                    'message' => 'Permohonan BPKB / Sertifikat Tanah belum dapat diselesaikan! Lakukan pemeriksaan dan simpan keterangan BAP pada formulir BAP terlebih dahulu.'
+                    'message' => 'Permohonan belum dapat diselesaikan ke status Selesai! Lakukan pemeriksaan dan simpan keterangan BAP pada formulir BAP terlebih dahulu.'
                 ]);
                 exit;
             }
         }
 
         if ($status === 'Perlu Perbaikan' || $status === 'Menunggu Verifikasi') {
-            if ($isBap) {
-                $jadwalBapSave = null;
-            }
+            $jadwalBapSave = null;
         }
 
         $nomorTiket = $pengajuan['nomor_tiket'];
@@ -456,12 +449,15 @@ switch ($action) {
         $jenis = $pengajuan['jenis_layanan'] ?? 'STNK';
         if (!isBapService($jenis)) {
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => 'Formulir BAP hanya berlaku untuk layanan Kehilangan BPKB dan Sertifikat Tanah.']);
+            echo json_encode(['success' => false, 'message' => 'Jenis layanan tidak valid untuk pencatatan BAP.']);
             exit;
         }
 
-        // Harus sudah diverifikasi (Terverifikasi / Siap BAP atau Selesai) sebelum mencatat BAP
-        if (!in_array($pengajuan['status_verifikasi'], ['Terverifikasi / Siap BAP', 'Selesai'], true)) {
+        // Harus sudah diverifikasi (Terverifikasi / Siap BAP, Selesai, atau Diverifikasi/Selesai khusus STNK) sebelum mencatat BAP
+        $allowedBeforeBap = ($jenis === 'STNK')
+            ? ['Terverifikasi / Siap BAP', 'Diverifikasi/Selesai', 'Selesai']
+            : ['Terverifikasi / Siap BAP', 'Selesai'];
+        if (!in_array($pengajuan['status_verifikasi'], $allowedBeforeBap, true)) {
             http_response_code(400);
             echo json_encode(['success' => false, 'message' => 'Berkas belum terverifikasi! Lakukan verifikasi persyaratan dan tetapkan jadwal BAP terlebih dahulu sebelum mencatat pemeriksaan BAP.']);
             exit;
