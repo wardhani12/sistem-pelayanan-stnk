@@ -142,7 +142,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <span class="bg-amber-400 text-slate-950 font-black px-2 py-0.5 rounded text-[10px] uppercase tracking-wider">SI PELITA 💡</span>
                         <h1 class="text-base sm:text-lg font-bold tracking-wide uppercase text-polriGold-light">Satreskrim Polresta Batang</h1>
                     </div>
-                    <p class="text-xs text-slate-300">Sistem Informasi Pelayanan Kehilangan STNK, BPKB & Sertifikat Tanah</p>
+                    <p class="text-xs text-slate-300">Sistem Informasi Pelayanan Terpadu Polresta Batang</p>
                 </div>
             </div>
         </div>

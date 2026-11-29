@@ -47,30 +47,30 @@ if ($isLoggedIn && !$isAdmin) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SI PELITA 💡 - Sistem Informasi Pelayanan Satreskrim Polresta Batang (STNK, BPKB, Sertifikat Tanah)</title>
+    <title>SI PELITA - Sistem Informasi Pelayanan Terpadu Polresta Batang</title>
 
     <!-- SEO & Metadata Dasar -->
-    <meta name="description" content="SI PELITA (Sistem Informasi Pelayanan Satreskrim Polresta Batang) - Layanan resmi online pendaftaran & verifikasi berkas permohonan surat kehilangan STNK, BPKB, dan Sertifikat Tanah dengan jadwal BAP terpadu.">
-    <meta name="keywords" content="SI PELITA, Surat Kehilangan STNK, Kehilangan BPKB, Kehilangan Sertifikat Tanah, BAP Satreskrim, Polresta Batang, Polres Batang, Pelayanan Publik Batang">
+    <meta name="description" content="SI PELITA (Sistem Informasi Pelayanan Terpadu Polresta Batang) - Layanan resmi online pendaftaran & verifikasi berkas permohonan surat kehilangan STNK, BPKB, dan Sertifikat Tanah dengan jadwal BAP terpadu.">
+    <meta name="keywords" content="SI PELITA, Sistem Informasi Pelayanan Terpadu Polresta Batang, Surat Kehilangan STNK, Kehilangan BPKB, Kehilangan Sertifikat Tanah, BAP Satreskrim, Polresta Batang">
     <meta name="author" content="Satreskrim Polresta Batang">
 
     <!-- Open Graph / WhatsApp Preview Meta Tags -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://sipelitareksrimpolestabatang.com/">
-    <meta property="og:site_name" content="SI PELITA - Satreskrim Polresta Batang">
-    <meta property="og:title" content="SI PELITA - Pelayanan Kehilangan STNK, BPKB & Sertifikat Tanah | Satreskrim Polresta Batang">
-    <meta property="og:description" content="SI PELITA Satreskrim Polresta Batang — Layanan resmi online pengurusan kehilangan STNK, BPKB Kendaraan Bermotor, dan Sertifikat Tanah terintegrasi verifikasi berkas & jadwal BAP.">
+    <meta property="og:site_name" content="SI PELITA - Sistem Informasi Pelayanan Terpadu Polresta Batang">
+    <meta property="og:title" content="SI PELITA - Sistem Informasi Pelayanan Terpadu Polresta Batang">
+    <meta property="og:description" content="Sistem Informasi Pelayanan Terpadu Polresta Batang — Layanan resmi online pengurusan kehilangan STNK, BPKB Kendaraan Bermotor, dan Sertifikat Tanah terintegrasi verifikasi berkas & jadwal BAP.">
     <meta property="og:image" content="https://sipelitareksrimpolestabatang.com/assets/img/og-image.jpg?v=202612">
     <meta property="og:image:secure_url" content="https://sipelitareksrimpolestabatang.com/assets/img/og-image.jpg?v=202612">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="800">
     <meta property="og:image:height" content="800">
-    <meta property="og:image:alt" content="Logo Resmi SI PELITA Satreskrim Polresta Batang">
+    <meta property="og:image:alt" content="Logo Resmi SI PELITA - Sistem Informasi Pelayanan Terpadu Polresta Batang">
 
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="SI PELITA - Pelayanan Kehilangan STNK, BPKB & Sertifikat Tanah | Satreskrim Polresta Batang">
-    <meta name="twitter:description" content="SI PELITA - Layanan resmi online pengurusan kehilangan STNK, BPKB, dan Sertifikat Tanah Satreskrim Polresta Batang.">
+    <meta name="twitter:title" content="SI PELITA - Sistem Informasi Pelayanan Terpadu Polresta Batang">
+    <meta name="twitter:description" content="Sistem Informasi Pelayanan Terpadu Polresta Batang — Layanan resmi online pengurusan kehilangan STNK, BPKB, dan Sertifikat Tanah.">
     <meta name="twitter:image" content="https://sipelitareksrimpolestabatang.com/assets/img/og-image.jpg?v=202612">
     <!-- Preconnect CDN untuk mempercepat handshake koneksi -->
     <link rel="preconnect" href="https://cdn.tailwindcss.com">
@@ -149,7 +149,7 @@ if ($isLoggedIn && !$isAdmin) {
                         <span class="bg-amber-400 text-slate-950 font-black px-2.5 py-0.5 rounded text-[11px] uppercase tracking-wider shadow-sm">SI PELITA 💡</span>
                         <h1 class="text-base sm:text-lg font-bold tracking-wide uppercase text-polriGold-light">Satreskrim Polresta Batang</h1>
                     </div>
-                    <p class="text-xs text-slate-300">Sistem Informasi Pelayanan Kehilangan STNK, BPKB & Sertifikat Tanah</p>
+                    <p class="text-xs text-slate-300">Sistem Informasi Pelayanan Terpadu Polresta Batang</p>
                 </div>
             </div>
             <div class="hidden lg:flex items-center space-x-3 text-xs">

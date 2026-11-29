@@ -153,7 +153,7 @@ $feedbacks = $pdo->query("SELECT * FROM `feedback` ORDER BY id DESC LIMIT 10")->
                         <span class="bg-amber-400 text-slate-950 font-black px-2.5 py-0.5 rounded text-[11px] uppercase tracking-wider shadow-sm">SI PELITA 💡</span>
                         <h1 class="text-base sm:text-lg font-bold tracking-wide uppercase text-polriGold-light">Satreskrim Polresta Batang</h1>
                     </div>
-                    <p class="text-xs text-slate-300">Sistem Informasi Pelayanan Kehilangan STNK, BPKB & Sertifikat Tanah</p>
+                    <p class="text-xs text-slate-300">Sistem Informasi Pelayanan Terpadu Polresta Batang</p>
                 </div>
             </div>
             <div class="hidden lg:flex items-center space-x-3 text-xs">
